@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0b0f14">
+<title>ATLAS</title>
+<style>
+  /* The colours come from the look that's chosen in the app. Light falls from the top left: a key has a lit face, a side and a shadow, and a well is sunk in. */
+  :root { --deep: #0b0f14; --mid: #17394a; --high: #3a8fb0; --ink: #7fd3ec; --glow: #ffffff; --text: #eaf2f7; --soft: #9fb3c2; color-scheme: dark; }
+  /*looks*/
+  :root {
+    --face: color-mix(in oklab, var(--deep) 48%, var(--mid)); --lit: color-mix(in oklab, var(--face) 83%, var(--ink)); --side: color-mix(in oklab, var(--mid) 58%, #000); --rim: rgb(255 255 255 / .13); --sink: rgb(0 0 0 / .55);
+    --shade: 0 14px 22px -6px rgb(0 0 0 / .6); --red: #ff8f8a; --amber: #f0b35a; --on: var(--deep);
+  }
+  :root[data-look=paper] {
+    --face: color-mix(in oklab, var(--deep) 55%, #fff); --lit: #fffdf7; --side: color-mix(in oklab, var(--mid) 62%, var(--high)); --rim: #fff; --sink: rgb(120 80 40 / .22); --shade: 0 12px 20px -8px rgb(110 70 30 / .4); --red: #a8281c; --amber: #9a5b00; --on: #fff8ec; color-scheme: light;
+  }
+  * { box-sizing: border-box; margin: 0; min-width: 0; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body {
+    display: flex; flex-direction: column; overflow: hidden; color: var(--text); font: 16px/1.5 system-ui, sans-serif;
+    background: linear-gradient(180deg, color-mix(in oklab, var(--deep) 84%, var(--mid)), var(--deep) 46%) var(--deep);
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  button, input { font: inherit; color: inherit; border: 0; background: none; }
+  button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+  svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  h2 { font-size: 27px; line-height: 1.15; font-weight: 600; letter-spacing: -.01em; }
+  h3 { font-size: 15px; font-weight: 600; color: var(--soft); }
+
+  /* raised and sunk */
+  .key, .card { background: linear-gradient(180deg, var(--lit), var(--face)); box-shadow: inset 0 1px 0 var(--rim), 0 var(--h, 5px) 0 var(--side), var(--shade); }
+  .key { --h: 5px; border-radius: 18px; transition: transform .09s, box-shadow .09s; }
+  .key:active, .key[aria-pressed=true] { transform: translateY(4px); box-shadow: inset 0 1px 0 var(--rim), 0 1px 0 var(--side), 0 4px 8px -2px rgb(0 0 0 / .4); }
+  .key[aria-pressed=true] { color: var(--ink); }
+  .main { background: linear-gradient(180deg, color-mix(in oklab, var(--ink) 82%, #fff), var(--ink)); color: var(--on); --side: color-mix(in oklab, var(--ink) 52%, var(--deep)); font-weight: 600; }
+  .card { --h: 4px; border-radius: 22px; }
+  .well { background: color-mix(in oklab, var(--deep) 88%, #000); box-shadow: inset 0 3px 8px var(--sink), inset 0 0 0 1px rgb(0 0 0 / .18), 0 1px 0 var(--rim); border-radius: 22px; }
+  :root[data-look=paper] .well { background: color-mix(in oklab, var(--deep) 84%, var(--mid)); box-shadow: inset 0 3px 7px var(--sink), 0 1px 0 #fff; }
+
+  header { display: flex; align-items: center; gap: 12px; padding: 16px 20px 12px; }
+  header > div { flex: 1; }
+  h1 { font-size: 21px; line-height: 1.2; font-weight: 650; letter-spacing: .04em; }
+  #state { display: flex; align-items: center; gap: 7px; font-size: 14px; color: var(--soft); }
+  #state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); flex: none; }
+  .away #state::before { background: var(--amber); }
+  .away #hill { filter: saturate(.3); }
+  #access { display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 14px 0 11px; border-radius: 22px; font-size: 14px; font-weight: 500; --h: 3px; }
+  #access svg { width: 20px; height: 20px; color: var(--ink); }
+  #access.off { color: #2a1800; background: linear-gradient(180deg, #ffd391, #f0b35a); --side: #8a5a14; }
+  #access.off svg { color: inherit; }
+  #stop { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; color: var(--red); --h: 3px; }
+
+  main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .view > * { flex: none; }
+  .view { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 20px; padding: 8px 20px 24px; overflow-y: auto; scrollbar-width: none; }
+
+  /* talk */
+  #talk { padding: 0; gap: 0; overflow: hidden; }
+  #hill { display: block; width: 100%; height: clamp(120px, 23dvh, 190px); flex: none; }
+  #talk > #lines { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 20px 20px; scrollbar-width: none; mask: linear-gradient(transparent, #000 22px calc(100% - 14px), transparent); }
+  .line { width: fit-content; max-width: 84%; margin-bottom: 18px; padding: 12px 17px; border-radius: 20px; overflow-wrap: anywhere; }
+  .user { margin-left: auto; --h: 4px; background: linear-gradient(180deg, color-mix(in oklab, var(--mid) 72%, var(--high)), color-mix(in oklab, var(--mid) 90%, var(--high))); box-shadow: inset 0 1px 0 var(--rim), 0 4px 0 var(--side), var(--shade); border-bottom-right-radius: 7px; }
+  .atlas { background: linear-gradient(180deg, var(--lit), var(--face)); box-shadow: inset 0 1px 0 var(--rim), 0 4px 0 var(--side), var(--shade); border-bottom-left-radius: 7px; }
+  .info { max-width: none; width: auto; padding: 0 2px 0 16px; font-size: 14px; color: var(--soft); position: relative; }
+  .info::before { content: ""; position: absolute; left: 2px; top: .55em; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .7; }
+  .info:has(+ .info) { margin-bottom: 7px; }
+  form.ask { flex: none; display: flex; gap: 6px; margin: 4px 20px 22px; padding: 6px; border-radius: 30px; }
+  form.ask input { flex: 1; height: 48px; padding: 0 6px 0 16px; outline: none; }
+  form.ask:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+  ::placeholder { color: var(--soft); opacity: 1; }
+  form.ask button { flex: none; display: grid; place-items: center; width: 48px; height: 46px; border-radius: 24px; --h: 3px; }
+  #mic[aria-pressed=true] { background: var(--red); color: #2b0503; }
+
+  #retry { margin: 4px 20px 20px; height: 52px; font-weight: 600; }
+
+  /* yes or no, above whatever is open */
+  #confirm { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 20px 20px; }
+  #confirm button { height: 54px; font-weight: 600; }
+
+  /* keys */
+  .keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 14px; }
+  .keys .key { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; height: 80px; padding: 0 6px; font-size: 14px; line-height: 1.2; font-weight: 500; }
+  .keys .key svg { width: 26px; height: 26px; color: var(--ink); }
+  .group { display: grid; gap: 14px; }
+  #echo, #more p { padding: 13px 18px; font-size: 15px; border-radius: 18px; }
+
+  /* the laptop's screen */
+  #frame { --h: 7px; padding: 9px; border-radius: 16px; }
+  #frame > div { border-radius: 9px; background: #000; overflow: auto; aspect-ratio: 16 / 10; scrollbar-width: none; }
+  #pic { display: block; width: 100%; }
+  #pic.big { width: 300%; }
+  #pic:not([src]) { visibility: hidden; }
+  #picErr { text-align: center; font-size: 14px; color: var(--soft); margin: -6px 0 -8px; }
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .three .key { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; font-size: 15px; font-weight: 500; border-radius: 16px; }
+  .three svg { width: 20px; height: 20px; }
+  #typing { margin: 0; }
+  .five { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px 10px; }
+  .five .key { height: 54px; padding: 0 2px; border-radius: 13px; font-size: 13px; line-height: 1.2; font-weight: 500; --h: 4px; }
+
+  /* lists, and this phone */
+  div.card > * + * { border-top: 1px solid color-mix(in oklab, var(--ink) 13%, transparent); }
+  .row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 12px 10px 12px 18px; text-align: left; overflow-wrap: anywhere; }
+  .row > span { flex: 1; text-wrap: balance; }
+  .row small { display: block; font-size: 14px; line-height: 1.4; color: var(--soft); }
+  .row > svg { color: var(--ink); }
+  .row > svg:last-child { width: 20px; height: 20px; color: var(--soft); margin-right: 6px; }
+  .row .gone { display: grid; place-items: center; width: 44px; height: 44px; color: var(--soft); }
+  .gone svg { width: 20px; height: 20px; }
+  .switch { flex: none; width: 58px; height: 34px; border-radius: 17px; position: relative; margin-right: 6px; }
+  .switch::after { content: ""; position: absolute; left: 4px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(180deg, var(--soft), color-mix(in oklab, var(--soft) 60%, var(--deep))); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), 0 3px 5px rgb(0 0 0 / .5); transition: transform .15s; }
+  [aria-checked=true] .switch { background: color-mix(in oklab, var(--high) 70%, var(--ink)); }
+  [aria-checked=true] .switch::after { transform: translateX(24px); background: linear-gradient(180deg, #fff, #ddd6ea); }
+
+  /* pairing */
+  #door { gap: 18px; justify-content: center; }
+  #code { height: 72px; width: 100%; text-align: center; font-size: 32px; letter-spacing: .3em; outline: none; }
+  #pairing { display: grid; gap: 18px; }
+  #pairing button { height: 56px; }
+  #err { color: var(--red); min-height: 1.5em; }
+
+  nav { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0 14px 14px; padding: 6px; border-radius: 26px; }
+  nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 58px; border-radius: 20px; font-size: 13px; line-height: 1.2; color: var(--soft); }
+  nav [aria-selected=true] { color: var(--ink); background: color-mix(in oklab, var(--deep) 70%, #000); box-shadow: inset 0 3px 7px var(--sink), 0 1px 0 var(--rim); font-weight: 600; }
+  :root[data-look=paper] nav [aria-selected=true] { background: color-mix(in oklab, var(--deep) 80%, var(--mid)); }
+
+  @media (max-height: 560px) { #hill, nav { display: none; } header { padding-block: 10px 6px; } form.ask { margin-bottom: 12px; } } /* the keyboard is open */
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>ATLAS</h1><span id="state" role="status">Connecting</span></div>
+  <button id="access" class="key" hidden></button>
+  <button id="stop" class="key" aria-label="Stop"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg></button>
+</header>
+
+<main id="door" class="view" hidden>
+  <h2>Pair this phone</h2>
+  <p id="ended" hidden>This phone wasn't used with ATLAS for 30 days, so its pairing ended. Pair it once more:</p>
+  <p>On your laptop, press <strong>Phone</strong> in ATLAS's window and type the 6-digit code here.</p>
+  <form id="pairing">
+    <input id="code" class="well" inputmode="numeric" autocomplete="one-time-code" maxlength="7" aria-label="Pairing code" required>
+    <p id="err" role="alert"></p>
+    <button class="key main">Pair this phone</button>
+    <p id="get" class="soft">To let ATLAS use this phone too, <a href="/atlas.apk" style="color: var(--ink)">get his app</a> and pair there instead.</p>
+  </form>
+</main>
+
+<main id="home" hidden>
+  <section id="talk" class="view" aria-label="Talk">
+    <canvas id="hill" aria-hidden="true"></canvas>
+    <div id="lines" aria-live="polite"></div>
+    <button id="retry" class="key" hidden>Try the laptop again</button>
+    <form id="ask" class="ask well">
+      <input id="cmd" placeholder="Tell ATLAS what to do" autocomplete="off" maxlength="500" enterkeyhint="send" aria-label="Request">
+      <button id="go" class="key main" aria-label="Send" hidden></button>
+      <button type="button" id="mic" class="key main" aria-label="Talk to ATLAS" aria-pressed="false"></button>
+    </form>
+  </section>
+
+  <section id="controls" class="view" hidden>
+    <h2>Controls</h2>
+    <p id="echo" class="well" role="status">His answer shows here.</p>
+    <div class="group"><h3 id="first">Sound and video</h3><div class="keys" id="sound"></div></div>
+    <div class="group"><h3>Laptop</h3><div class="keys" id="laptop"></div></div>
+  </section>
+
+  <section id="screen" class="view" hidden>
+    <div id="frame" class="card"><div><img id="pic" alt="Your laptop's screen"></div></div>
+    <p id="picErr" role="status"></p>
+    <div class="three"><button id="live" class="key" aria-pressed="false"></button><button id="zoom" class="key" aria-pressed="false"></button><button id="again" class="key"></button></div>
+    <form id="typing" class="ask well"><input placeholder="Type on the laptop" autocomplete="off" autocapitalize="off" maxlength="450" enterkeyhint="send" aria-label="Type on the laptop"><button class="key main" aria-label="Type it"></button></form>
+    <div class="five" id="keys" aria-label="Keys and scrolling"></div>
+  </section>
+
+  <section id="lists" class="view" hidden><h2>Lists</h2><div id="more" class="group" style="gap: 24px"></div></section>
+
+  <section id="phone" class="view" hidden>
+    <h2>This phone</h2>
+    <div class="group" id="mine" style="gap: 24px"></div>
+  </section>
+
+  <div id="confirm" hidden><button id="no" class="key">No</button><button id="yes" class="key main">Yes</button></div>
+  <nav class="card" role="tablist"></nav>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const ALONE = /*alone*/''; // the app carries a copy of this page for when the laptop can't be reached, and says here why that is
+const ICONS = {
+  talk: 'M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z', controls: 'M5 7h7M18 7h1M5 17h1M12 17h7M15 4.5v5M9 14.5v5', screen: 'M4 5h16v11H4zM2 20h20M10 16v4M14 16v4',
+  lists: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01', phone: 'M8 2.5h8a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM11 18.5h2',
+  mic: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21', send: 'M12 19V5M6 11l6-6 6 6', person: 'M12 5.2a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4zM5 8.2c2.2.7 4.6 1 7 1s4.800-.3 7-1M9.500 9v5.500L8 21M14.500 9v5.500L16 21M9.500 14.500h5',
+  pause: 'M8 5v14M16 5v14', next: 'M6 5l10 7-10 7zM19 5v14', song: 'M9 18V6l11-2v11.500M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 15.500a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', down: 'M4 9.500v5h3.500L12 19V5L7.500 9.500zM16 12h5', mute: 'M4 9.500v5h3.500L12 19V5L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5', up: 'M4 9.500v5h3.500L12 19V5L7.500 9.500zM16 12h5M18.500 9.500v5',
+  battery: 'M4 8h13a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM21 11v2M6.500 11v2M10 11v2', brief: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400', shot: 'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  lock: 'M6 11h12v9H6zM8.500 11V7.500a3.500 3.500 0 0 1 7 0V11', web: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 15.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM12 8.500h8.200M9 13.700L4.900 6.700M15 13.700L10.900 20.900', claude: 'M12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600L5.600 18.400',
+  torch: 'M8 3h8v3l-2 4v10a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V10L8 6zM8 6h8M12 12.500v2', dark: 'M8 3h8v3l-2 4v10a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V10L8 6zM8 6h8M4 4l16 16', timer: 'M12 21a7.500 7.500 0 1 0 0-15 7.500 7.500 0 0 0 0 15zM12 9.500v4l2.500 1.500M10 2.500h4M18.500 6l1 1',
+  gone: 'M7 7l10 10M17 7L7 17', again: 'M19.500 12a7.500 7.500 0 1 1-2.200-5.300M19.500 3.500v4h-4', live: 'M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7.800 7.800a6 6 0 0 0 0 8.400M16.200 7.800a6 6 0 0 1 0 8.400M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14', zoom: 'M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.300 15.300L20 20M8 10.500h5M10.500 8v5',
+  call: 'M6 3.500h3l1.500 4.500-2 1.500a12 12 0 0 0 6 6l1.500-2 4.500 1.500v3a2 2 0 0 1-2 2A15 15 0 0 1 4 5.500a2 2 0 0 1 2-2z', allow: 'M12 3l7.500 3v5.500c0 4.500-3 8-7.500 9.500-4.500-1.500-7.500-5-7.500-9.500V6zM8.800 12l2.200 2.200 4.200-4.400', link: 'M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1', more: 'M9.500 6l6 6-6 6',
+};
+const icon = (n) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICONS[n]); s.append(p); return s; };
+const make = (tag, cls, ...inside) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...inside); return e; };
+let ws, last = null, retry, rec = null, asking = false, aloud = false, away = false; // away: the laptop can't be reached; aloud: asked by voice, so read the answer out
+
+function say(text) { $('state').textContent = text[0].toUpperCase() + text.slice(1); }
+function show(paired) { $('door').hidden = paired; $('home').hidden = !paired; if (paired) hill.draw(); }
+
+// -- the parts of the page
+const TABS = [['talk', 'Talk'], ['controls', 'Controls'], ['screen', 'Screen'], ['lists', 'Lists'], ['phone', 'Phone']].filter(([id]) => !ALONE || (id !== 'screen' && id !== 'lists')); // those two are on the laptop
+let open = 'talk';
+for (const [id, name] of TABS) {
+  const b = make('button', '', icon(id), name);
+  b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === open); b.dataset.to = id;
+  b.onclick = () => go(id);
+  document.querySelector('nav').append(b);
+}
+function go(to) {
+  open = to;
+  for (const b of document.querySelectorAll('nav button')) { b.setAttribute('aria-selected', b.dataset.to === to); $(b.dataset.to).hidden = b.dataset.to !== to; }
+  if (to !== 'screen') live(false);
+  if (to === 'screen') see();
+  if (to === 'lists') lists();
+  if (to === 'talk') { $('lines').scrollTop = 1e9; hill.draw(); }
+}
+
+async function start() {
+  if (ALONE) return;
+  clearTimeout(retry);
+  if (ws && ws.readyState < 2) return;
+  let r;
+  try { r = await fetch('/status', { signal: AbortSignal.timeout(8000) }); } catch {}
+  away = !r || r.status >= 500;
+  document.body.classList.toggle('away', away);
+  if (r && r.status === 403) { show(false); $('ended').hidden = await r.text() !== 'ended'; say('not paired'); return; }
+  if (!r || !r.ok) { // Tailscale is off, or the laptop is asleep, or ATLAS is closed
+    say('laptop offline');
+    retry = setTimeout(start, 3000);
+    return;
+  }
+  show(true);
+  if (ws && ws.readyState < 2) return;
+  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+  ws.onmessage = (e) => on(JSON.parse(e.data));
+  ws.onclose = () => { say('reconnecting'); clearTimeout(retry); retry = setTimeout(start, 1500); };
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); });
+
+function send(m) {
+  if (ws && ws.readyState === 1) { ws.send(JSON.stringify(m)); return true; }
+  line('info', $('echo').textContent = $('picErr').textContent = 'Not sent: no connection to the laptop.');
+  return false;
+}
+function line(cls, text) {
+  const d = make('div', 'line ' + cls, text);
+  if (cls === 'atlas' && text) $('echo').textContent = text;
+  $('lines').append(d);
+  $('lines').scrollTop = 1e9;
+  return d;
+}
+function on(ev, quiet) {
+  if (ev.type === 'replay') { $('lines').replaceChildren(); last = null; $('confirm').hidden = true; ev.events.forEach((e) => on(e, true)); }
+  else if (ev.type === 'state') { say(ev.state === 'idle' ? 'ready' : ev.state); hill.move(['listening', 'thinking', 'speaking'].includes(ev.state) ? ev.state : ''); }
+  else if (ev.type === 'user') { if (open === 'lists') go('talk'); line('user', ev.text); last = null; $('confirm').hidden = true; $('echo').textContent = '…'; }
+  else if (ev.type === 'atlas') {
+    if (aloud && !quiet) speechSynthesis.speak(new SpeechSynthesisUtterance(ev.text));
+    last = last || line('atlas', ''); last.textContent += ev.text; $('echo').textContent = last.textContent; $('lines').scrollTop = 1e9;
+  }
+  else if (ev.type === 'confirm') { $('confirm').hidden = false; $('lines').scrollTop = 1e9; }
+  else if (ev.type === 'info') { line('info', ev.text); last = null; }
+}
+
+$('ask').onsubmit = (e) => {
+  e.preventDefault();
+  const text = $('cmd').value.trim();
+  if (text && (alone(text) || send({ type: 'ask', text }))) { $('cmd').value = ''; typed(); hush(); }
+};
+const typed = () => { const some = !!$('cmd').value.trim(); $('go').hidden = !some; $('mic').hidden = some; };
+$('cmd').oninput = typed;
+
+// no laptop: the app on the phone does a few things by itself, and answers with line()
+function alone(text) {
+  if (!away || !/AtlasApp[23]/.test(navigator.userAgent)) return false;
+  line('user', text); last = null;
+  if (!ALONE) line('info', "Your laptop can't be reached, so this is only on your phone.");
+  location.href = 'atlas:alone?' + encodeURIComponent(text);
+  return true;
+}
+
+function hush() { aloud = false; if (window.speechSynthesis) speechSynthesis.cancel(); }
+
+$('mic').onclick = async () => { // tap to talk, tap again to send
+  if (rec) { rec.stop(); return; }
+  if (navigator.userAgent.includes('AtlasApp')) { location.href = 'atlas:ask'; return; } // the app listens by itself
+  if (!navigator.mediaDevices) {
+    line('info', 'This button needs HTTPS switched on in Tailscale. Until then, use the mic on your phone’s keyboard.');
+    return;
+  }
+  if (asking) return; // a second tap while the browser is still asking
+  asking = true;
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch {
+    line('info', 'Allow the microphone for this page in your browser first.');
+    return;
+  } finally { asking = false; }
+  hush();
+  const parts = [];
+  rec = new MediaRecorder(stream);
+  rec.ondataavailable = (e) => parts.push(e.data);
+  const limit = setTimeout(() => rec && rec.stop(), 20000);
+  rec.onstop = async () => {
+    clearTimeout(limit);
+    stream.getTracks().forEach((t) => t.stop());
+    rec = null;
+    $('mic').setAttribute('aria-pressed', 'false');
+    say('understanding'); hill.move('');
+    aloud = 'speechSynthesis' in window;
+    let r;
+    try { r = await fetch('/hear', { method: 'POST', body: new Blob(parts) }); } catch {}
+    const text = r && r.ok ? (await r.json()).text : null;
+    if (!text) { say('ready'); line('info', text === '' ? 'I didn’t catch that.' : 'That didn’t reach the laptop. Try again.'); }
+  };
+  rec.start();
+  $('mic').setAttribute('aria-pressed', 'true');
+  say('listening, tap the microphone to send'); hill.move('listening');
+};
+$('yes').onclick = $('no').onclick = (e) => { if (!$('confirm').hidden && send({ type: 'ask', text: e.target.id })) $('confirm').hidden = true; }; // one answer: a second tap would be a new request
+$('stop').onclick = () => { hush(); send({ type: 'stop' }); };
+
+$('pairing').onsubmit = async (e) => {
+  e.preventDefault();
+  $('err').textContent = '';
+  let r;
+  try {
+    r = await fetch('/pair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: $('code').value }) });
+  } catch {}
+  $('code').value = '';
+  if (r && r.ok) location.reload(); // his app keeps the key when the page has loaded
+  else $('err').textContent = r ? 'That code is wrong or has expired. Press Phone on the laptop for a new one.' : "Can't reach the laptop.";
+};
+
+// -- the laptop's screen
+async function see(tap) {
+  if (tap || !watching) $('picErr').textContent = tap ? 'Clicking…' : 'Loading…';
+  let r;
+  try {
+    r = await (tap ? fetch('/tap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(tap) }) : fetch('/screen'));
+  } catch {}
+  $('picErr').textContent = !r ? "Can't reach the laptop." : r.status === 503 ? 'The laptop is locked, so its screen can’t be shown.' : r.ok ? 'Tap to click. Double-tap to double-click.' : 'Something went wrong.';
+  if (r && r.ok) { URL.revokeObjectURL($('pic').src); $('pic').src = URL.createObjectURL(await r.blob()); }
+}
+$('again').onclick = () => see();
+let watching = 0;
+function live(on) { // a new picture every other second: about 5 MB a minute, so only when it's asked for
+  clearInterval(watching);
+  watching = on ? setInterval(() => document.hidden || see(), 2000) : 0;
+  $('live').setAttribute('aria-pressed', !!on);
+}
+$('live').onclick = () => live(!watching);
+const key = ([label, text, pic], then) => {
+  const b = make('button', 'key', ...(pic ? [icon(pic)] : []), label);
+  b.onclick = () => { hush(); if ((ALONE ? alone(text) : send({ type: 'ask', text })) && then) then(); };
+  return b;
+};
+const soon = () => { $('picErr').textContent = 'Working…'; setTimeout(see, 1800); };
+if (ALONE) {
+  $('first').textContent = 'On this phone'; $('laptop').parentElement.hidden = true;
+  $('sound').append(...[['Torch on', 'torch on', 'torch'], ['Torch off', 'torch off', 'dark'], ['Battery', 'battery', 'battery'], ['Volume −', 'volume down', 'down'], ['Volume +', 'volume up', 'up'], ['10 min timer', 'timer for 10 minutes', 'timer']].map((k) => key(k)));
+} else {
+  $('sound').append(...[['Pause', 'pause', 'pause'], ['Next', 'next song', 'next'], ["What's playing", 'what song is this', 'song'], ['Volume −', 'volume down', 'down'], ['Mute', 'mute the laptop', 'mute'], ['Volume +', 'volume up', 'up']].map((k) => key(k)));
+  $('laptop').append(...[['Briefing', 'give me my morning briefing', 'brief'], ['Battery', 'how much battery do I have left', 'battery'], ['Screenshot', 'take a screenshot', 'shot'], ['Open Chrome', 'open Chrome', 'web'], ['Open Claude', 'open Claude', 'claude'], ['Lock', 'lock my laptop', 'lock']].map((k) => key(k)));
+}
+$('keys').append(...[['Esc', 'press escape'], ['Tab', 'press tab'], ['Enter', 'press enter'], ['Delete', 'press backspace'], ['Back', 'press alt left'], ['Scroll up', 'scroll up'], ['Scroll down', 'scroll down'], ['Next window', 'next window'], ['Close window', 'close this window'], ['Desktop', 'show me the desktop']].map((k) => key(k, soon)));
+$('typing').onsubmit = (e) => { e.preventDefault(); const i = e.target.firstElementChild; if (i.value && send({ type: 'ask', text: 'type ' + i.value })) { i.value = ''; soon(); } };
+$('zoom').onclick = () => $('zoom').setAttribute('aria-pressed', $('pic').classList.toggle('big'));
+let tapped = { t: -1e9 };
+$('pic').onclick = (e) => {
+  // Windows only sees a double-click if both land on the same spot, and a finger never does that by itself.
+  const twice = e.timeStamp - tapped.t < 400 && Math.hypot(e.clientX - tapped.cx, e.clientY - tapped.cy) < 24;
+  if (!twice) tapped = { cx: e.clientX, cy: e.clientY, at: { x: e.offsetX / $('pic').clientWidth, y: e.offsetY / $('pic').clientHeight } };
+  tapped.t = e.timeStamp;
+  see(tapped.at);
+};
+$('go').append(icon('send')); $('mic').append(icon('mic')); $('typing').lastElementChild.append(icon('send'));
+$('live').append(icon('live'), 'Live'); $('zoom').append(icon('zoom'), 'Zoom'); $('again').append(icon('again'), 'Refresh');
+
+// -- reminders, lists and notes
+async function lists(body) {
+  let d;
+  try { d = await (await fetch('/panel', body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json(); } catch { $('more').replaceChildren("Can't reach the laptop."); return; }
+  const box = $('more');
+  box.replaceChildren();
+  const part = (title, items) => {
+    const card = make('div', 'card');
+    for (const [text, small, gone] of items) {
+      const x = make('button', 'gone', icon('gone'));
+      x.setAttribute('aria-label', 'Remove ' + text); x.onclick = () => lists(gone);
+      card.append(make('div', 'row', make('span', '', text, ...(small ? [make('small', '', small)] : [])), x));
+    }
+    box.append(make('div', 'group', make('h3', '', title), ...(items.length ? [card] : [])));
+  };
+  part(d.next.length ? 'Coming up' : 'Nothing coming up', d.next.map((r) => [r.what || r.kind[0].toUpperCase() + r.kind.slice(1), r.when, { what: 'next', at: r.id }]));
+  for (const [name, all] of Object.entries(d.lists)) if (all.length) part(name[0].toUpperCase() + name.slice(1), all.map((t, i) => [t, '', { what: 'item', name, at: i, was: t }]));
+  if (d.notes.length) part('Notes', d.notes.map((t, i) => [t, '', { what: 'note', at: i, was: t }]).reverse());
+  if (box.childElementCount === 1 && !d.next.length) box.append(make('p', 'well', 'Try “remind me at 6 to call the library”, “add milk to my shopping list” or “note that the keys are in the drawer”.'));
+}
+
+// -- this phone: the app says how things stand, and opens the phone's own settings
+function app(d) {
+  $('access').hidden = false;
+  $('access').classList.toggle('off', !d.access);
+  $('access').replaceChildren(icon('person'), d.access ? 'Accessibility on' : 'Accessibility off');
+  const row = (pic, title, more, to, on) => {
+    const b = make('button', 'row', icon(pic), make('span', '', title, ...(more ? [make('small', '', more)] : [])), on === undefined ? icon('more') : make('i', 'switch well'));
+    if (on !== undefined) { b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', on); }
+    b.onclick = () => { location.href = 'atlas:' + to; };
+    return b;
+  };
+  const group = (title, ...rows) => make('div', 'group', make('h3', '', title), make('div', 'card', ...rows));
+  $('mine').replaceChildren(
+    group('What he may do', row('person', 'Accessibility: ' + (d.access ? 'On' : 'Off'), d.access ? 'ATLAS can use this phone.' : "ATLAS can't use this phone. Tap here, or press Side and Volume up together.", 'access', d.access),
+      row('call', "Say who's calling: " + (d.calls ? 'On' : 'Off'), d.calls ? 'On your laptop, by the name this phone shows.' : 'When this phone rings, your laptop would say who it is.', 'calls', d.calls)),
+    ...(d.todo.length ? [group('Still to allow', ...d.todo.map((t, i) => row('allow', t, '', 'todo?' + i)))] : []),
+    group('Connection', row('link', "Laptop's address", d.address, 'address')));
+}
+$('access').onclick = () => go('phone');
+new ResizeObserver(() => { $('lines').scrollTop = 1e9; }).observe($('lines')); // the keyboard opens or closes: stay at the newest line
+
+// -- the hill: his map as a model cut from sheets, seen from above and lit from the left. It moves while he listens, thinks or speaks, and costs nothing while he doesn't
+const hill = (() => {
+  const c = $('hill'), gl = c.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true });
+  if (!gl) { c.hidden = true; return { draw() {}, move() {} }; }
+  const shader = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
+  const p = gl.createProgram();
+  gl.attachShader(p, shader(gl.VERTEX_SHADER, 'attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }'));
+  gl.attachShader(p, shader(gl.FRAGMENT_SHADER, `
+    precision highp float;
+    uniform vec2 size; uniform float t, loud; uniform vec3 deep, mid, high, ink, glow;
+    const float N = 11.;
+    float bump(vec2 p, vec2 at, vec2 w) { p = (p - at) / w; return exp(-dot(p, p)); }
+    float smoothH(vec2 p) {
+      p += .05 * vec2(sin(p.y * 5. + 1.), cos(p.x * 4.)) + .022 * vec2(sin(p.y * 13. + p.x * 5.), cos(p.x * 11. - p.y * 4.));
+      float h = .60 * bump(p, vec2(-.16, .04), vec2(.36, .30)) + .40 * bump(p, vec2(.38, -.10), vec2(.27, .22)) + .20 * bump(p, vec2(-.66, -.12), vec2(.26, .22)) + .13 * bump(p, vec2(.82, .10), vec2(.24, .2));
+      return h * (1. + loud * .16 * sin(t * 3.4 + p.x * 5.)) + loud * .016 * sin(length(p) * 20. - t * 5.);
+    }
+    float stepH(vec2 p) { return floor(smoothH(p) * N / .62) * .62 / N; }
+    vec3 ramp(float k) { vec3 c = mix(mix(deep, mid, .55), mid, smoothstep(0., .22, k)); c = mix(c, high, smoothstep(.2, .62, k)); c = mix(c, ink, smoothstep(.58, .92, k)); return mix(c, glow, smoothstep(.94, 1.05, k) * .6); }
+    vec4 look(vec2 f) {
+      vec2 uv = (f - .5 * size) / size.y;
+      vec3 d = normalize(vec3(0., .78, -.62)), up = normalize(vec3(0., .62, .78)), o = vec3(uv.x * 1.2 + .06, 0., 0.) + up * (uv.y * 1.2 + .17) - d * 2.;
+      float s = (.75 - o.z) / d.z; vec3 q = o; bool hit = false; float h = 0.;
+      for (int i = 0; i < 150; i++) { q = o + d * s; h = stepH(q.xy); if (q.z <= h) { hit = true; break; } s += .0085; }
+      if (!hit || h <= 0.) { // the table it stands on: flat contour lines that fade out
+        s = -o.z / d.z; q = o + d * s;
+        float v = smoothH(q.xy) * 70., e = abs(fract(v) - .5), fade = smoothstep(.02, .5, v / 4.) * .5;
+        float sh = 0.; vec3 l = normalize(vec3(-.62, .30, .72));
+        for (int i = 1; i < 26; i++) { vec3 r = vec3(q.xy, 0.) + l * float(i) * .02; if (stepH(r.xy) > r.z) { sh = 1.; break; } }
+        float a = max(smoothstep(.10, .0, .5 - e) * fade, sh * .45);
+        return vec4(mix(ink, deep * .3, sh) * a, a);
+      }
+      float a0 = s - .0085, b0 = s; for (int i = 0; i < 6; i++) { float m = .5 * (a0 + b0); vec3 r = o + d * m; if (r.z <= stepH(r.xy)) b0 = m; else a0 = m; }
+      q = o + d * b0; h = stepH(q.xy);
+      vec2 e = vec2(.012, 0.); vec2 g = vec2(smoothH(q.xy + e) - smoothH(q.xy - e), smoothH(q.xy + e.yx) - smoothH(q.xy - e.yx));
+      bool wall = h - q.z > .004; vec3 n = wall ? normalize(vec3(-g, .15 * length(g) + 1e-5)) : normalize(vec3(-g * .9, .06));
+      vec3 l = normalize(vec3(-.62, .30, .72)); float k = h / .62; vec3 c = ramp(k);
+      float sh = 1.; for (int i = 1; i < 24; i++) { vec3 r = q + vec3(0., 0., .004) + l * float(i) * .014; if (stepH(r.xy) > r.z) { sh = .55 + .012 * float(i); break; } }
+      float lit = max(dot(n, l), 0.);
+      float rim = wall ? 0. : smoothstep(.10, .0, fract(smoothH(q.xy) * N / .62)); // the light edge of a sheet
+      vec3 cut = dot(deep, vec3(.33)) > .5 ? c * vec3(.86, .76, .66) : mix(c, deep, .52); // the side of a sheet
+      c = wall ? cut * (.62 + .75 * lit) : c * (.60 + .52 * lit * sh) * mix(.80, 1., sh) + ink * rim * .20 * sh;
+      return vec4(c, 1.);
+    }
+    void main() { vec4 c = vec4(0.); for (int i = 0; i < 4; i++) c += look(gl_FragCoord.xy + vec2(mod(float(i), 2.) * .5 - .25, floor(float(i) / 2.) * .5 - .25)); gl_FragColor = c / 4.; }`));
+  gl.linkProgram(p); gl.useProgram(p);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(gl.getAttribLocation(p, 'a'), 2, gl.FLOAT, false, 0, 0);
+  const at = (n) => gl.getUniformLocation(p, n), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let loud = 0, want = 0, t = 0, busy = false, was = 0;
+  function draw() {
+    const sharp = Math.min(devicePixelRatio, busy ? 1.25 : 2), w = Math.round(c.clientWidth * sharp), h = Math.round(c.clientHeight * sharp); // coarser while it moves: nobody sees it, and the battery does
+    if (!w || !h) return;
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    gl.viewport(0, 0, w, h); gl.uniform2f(at('size'), w, h); gl.uniform1f(at('t'), t); gl.uniform1f(at('loud'), loud);
+    const css = getComputedStyle(document.documentElement);
+    for (const n of ['deep', 'mid', 'high', 'ink', 'glow']) { const v = parseInt(css.getPropertyValue('--' + n).trim().slice(1), 16); gl.uniform3f(at(n), (v >> 16) / 255, (v >> 8 & 255) / 255, (v & 255) / 255); }
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function tick(now) {
+    if (now - was > 30) { t += Math.min(.05, (now - was) / 1000); was = now; loud += (want - loud) * .12; draw(); }
+    if (want || loud > .01) requestAnimationFrame(tick); else { loud = 0; busy = false; draw(); }
+  }
+  new ResizeObserver(draw).observe(c);
+  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-look'] });
+  return { draw, move(state) { want = still || !state ? 0 : state === 'thinking' ? .55 : 1; if (want && !busy) { busy = true; was = performance.now(); requestAnimationFrame(tick); } } };
+})();
+
+$('get').hidden = navigator.userAgent.includes('AtlasApp');
+if (!navigator.userAgent.includes('AtlasApp')) { const a = make('a', 'row', icon('phone'), make('span', '', 'Get his app', make('small', '', 'Then ATLAS can use this phone too.')), icon('more')); a.href = '/atlas.apk'; a.style.cssText = 'color: inherit; text-decoration: none'; $('mine').append(make('div', 'card', a)); }
+if (ALONE) {
+  away = true; document.body.classList.add('away'); $('retry').hidden = false; show(true); say('laptop offline');
+  line('info', ALONE); line('info', 'Until then he only does this, on this phone: open an app, set an alarm or a timer, torch, volume, battery, time and date.');
+}
+$('retry').onclick = () => { location.href = 'atlas:again'; };
+start();
+</script>
+</body>
+</html>

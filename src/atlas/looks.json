@@ -1,0 +1,6 @@
+[
+  {"id": "violet", "name": "Violet night", "deep": "#07040d", "mid": "#2c1260", "high": "#8f55f2", "ink": "#cdb6ff", "glow": "#ffffff", "text": "#f5f0ff", "soft": "#b9a5e8"},
+  {"id": "lagoon", "name": "Lagoon", "deep": "#03181f", "mid": "#0b4a56", "high": "#4fb7ad", "ink": "#bfeee4", "glow": "#fff3c9", "text": "#eefaf6", "soft": "#93cfc6"},
+  {"id": "canyon", "name": "Canyon", "deep": "#1d0a08", "mid": "#7a2c18", "high": "#ef9350", "ink": "#ffd8b3", "glow": "#ffffff", "text": "#fff3e8", "soft": "#e6ab85"},
+  {"id": "paper", "name": "Paper map", "deep": "#f3ebda", "mid": "#ead7b4", "high": "#d9a873", "ink": "#8a5632", "glow": "#1f7a8c", "text": "#2b2017", "soft": "#74502f"}
+]

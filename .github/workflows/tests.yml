@@ -1,0 +1,25 @@
+name: tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  self-test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Obvious mistakes
+        run: uvx ruff check --select F,E9 src bench
+      - name: Install
+        run: uv sync --frozen
+      # no microphone, graphics card, model or internet needed: it checks the logic, in a folder of its own
+      - name: Self-test
+        run: uv run --frozen atlas --selftest

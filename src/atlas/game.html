@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATLAS plays</title>
+<style>
+  :root { --bg: #0b0f14; --card: #121920; --line: #25313d; --txt: #e4ecf2; --mute: #8fa1b1; --c: #5cc8e6; --good: #74d6a5; --warn: #f0b35a; color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; }
+  body { max-width: 1240px; margin: 0 auto; padding: 14px 18px; background: var(--bg); color: var(--txt); font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  h1 { font-size: 20px; font-weight: 600; margin-right: auto; }
+  h2 { font-size: 13px; font-weight: 600; color: var(--mute); margin-bottom: 8px; }
+  button { font: inherit; color: inherit; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: #1a232d; cursor: pointer; }
+  button:hover { border-color: var(--c); }
+  button.main { background: var(--c); border-color: var(--c); color: #06222b; font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+  canvas { display: block; width: 100%; border-radius: 14px; border: 1px solid var(--line); background: #101a24; }
+  .under { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .card canvas { border: 0; border-radius: 0; background: none; }
+  #now { color: var(--mute); font-variant-numeric: tabular-nums; }
+  dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-variant-numeric: tabular-nums; }
+  dt { color: var(--mute); }
+  dd { margin: 0; font-weight: 600; }
+  #games { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  #games button { border: 0; background: none; padding: 5px 14px; color: var(--mute); }
+  #games button[aria-pressed=true] { background: #243240; color: var(--txt); font-weight: 600; }
+  [hidden] { display: none !important; }
+  #keys span { display: inline-block; padding: 2px 12px; margin: 10px 6px 0 0; border: 1px solid var(--line); border-radius: 8px; color: var(--mute); }
+  #keys .on { background: var(--c); color: #06222b; }
+  @media (max-width: 860px) { .under { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">ATLAS plays</h1><span id="now"></span>
+  <div id="games" role="group" aria-label="Which game"><button data-game="jump">Platform game</button><button data-game="dash">Dash</button></div>
+  <button id="over">Start over</button><button id="new">Another level</button><button id="learn" class="main">Learn more</button>
+</header>
+<canvas id="game" width="1200" height="384" role="img" aria-label="ATLAS playing a level"></canvas>
+<div class="under">
+  <section class="card"><h2>Levels finished, out of 40 he has never seen</h2><canvas id="chart" width="720" height="260" aria-hidden="true"></canvas></section>
+  <section class="card"><h2>Learning</h2><dl id="facts"></dl></section>
+  <section class="card"><h2>What he sees</h2><canvas id="eyes" width="240" height="192" style="max-width: 220px" aria-hidden="true"></canvas><div id="keys"><span id="run">Run</span><span id="jump">Jump</span></div></section>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const S = 32, V = 1200 / S; // pixels per tile, and how many tiles are in view
+let info = {}, run = null, at = 0, wait = 0, seen = '', busy = false;
+let game = new URLSearchParams(location.search).get('game') === 'dash' ? 'dash' : 'jump';
+
+const post = (what) => fetch(`/game/${what}?game=${game}`, { method: 'POST' });
+async function level(seed = 0) { // with a number: everyone practises that level. While he learns, everyone is always shown.
+  if (busy) return;
+  busy = true;
+  const mine = game, crowd = !!(seed || info.learning);
+  try {
+    const r = await fetch('/game/run?' + new URLSearchParams({ seed: seed || Math.floor(Math.random() * 1e6) + 300, game, crowd }));
+    if (r.ok && mine === game) { run = await r.json(); at = 0; wait = 0; }
+  } catch { /* he's off: poll says so */ }
+  busy = false;
+}
+
+function choose(which) {
+  game = which; run = null; seen = ''; info = {};
+  document.title = game === 'dash' ? 'ATLAS plays Dash' : 'ATLAS plays';
+  document.querySelectorAll('#games button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.game === game));
+  $('run').hidden = game === 'dash'; // the cube runs by itself
+  poll();
+}
+
+async function poll() {
+  const mine = game;
+  try { const now = await (await fetch('/game/state?game=' + game)).json(); if (mine !== game) return; info = now; } catch { $('now').textContent = 'ATLAS is off'; return; }
+  const h = info.history || [], last = h[h.length - 1];
+  $('title').textContent = info.learning ? 'ATLAS is learning' : 'ATLAS plays';
+  $('learn').textContent = info.learning ? 'Stop learning' : h.length ? 'Learn more' : 'Start learning';
+  $('new').hidden = $('over').hidden = !last;
+  const rows = last ? [['Rounds', last.round], ['Games played', last.games.toLocaleString()], ['Time spent', last.secs < 90 ? last.secs + ' s' : Math.round(last.secs / 60) + ' min'], ['Finishes', last.won + ' of 40'], ['How far on average', Math.round(last.far * 100) + '%']] : [];
+  $('facts').replaceChildren(...rows.flatMap(([a, b]) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = a; d.textContent = b; return [t, d]; }));
+  chart(h);
+  if (last && (!run || (info.learning && wait > 45 && seen !== last.round))) { seen = last.round; level(); } // the newest players get the next turn
+}
+
+function chart(h) {
+  const g = $('chart').getContext('2d'), w = 720, b = 226;
+  g.clearRect(0, 0, w, 260); g.font = '20px "Segoe UI"'; g.fillStyle = '#8fa1b1'; g.strokeStyle = '#25313d'; g.lineWidth = 1;
+  for (const v of [0, 20, 40]) { const y = b - v / 40 * 200; g.beginPath(); g.moveTo(44, y); g.lineTo(w, y); g.stroke(); g.fillText(v, 4, y + 7); }
+  if (!h.length) { g.fillText('Nothing learned yet.', 60, 130); return; }
+  const end = Math.max(20, h[h.length - 1].round), X = (r) => 48 + (w - 60) * r / end;
+  g.fillText('round ' + end, w - 100, 254);
+  g.strokeStyle = '#5cc8e6'; g.lineWidth = 4; g.lineJoin = 'round'; g.beginPath();
+  h.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X(p.round), b - p.won / 40 * 200)); g.stroke();
+}
+
+const g = $('game').getContext('2d'), e = $('eyes').getContext('2d');
+const Y = (y) => 384 - y * S;
+function box(x, y, w, h, c, r = 4) { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); }
+function foes(step) { // the same walk as in play.py
+  return run.foes.map(([a, b, row, speed, start]) => { const way = Math.max(b - a, 1e-9), go = (start * way + speed * step / 30) % (2 * way); return [go < way ? a + go : b - (go - way), row]; });
+}
+function player(px, py, lost, turn, alpha) { // he looks like the desk buddy
+  g.save(); g.globalAlpha = alpha; g.translate(px + S * .4, py + S * .475); g.rotate(turn); g.translate(-S * .4, -S * .475);
+  box(0, 0, S * .8, S * .95, lost ? '#5b6b78' : '#5cc8e6', run.game === 'dash' ? 4 : 8);
+  if (alpha === 1) { box(4, 5, S * .8 - 8, 15, '#07131d', 6); g.fillStyle = lost ? '#8fa1b1' : '#5cc8e6'; g.fillRect(9, 9, 3, lost ? 2 : 6); g.fillRect(16, 9, 3, lost ? 2 : 6); }
+  g.restore();
+}
+let before = 0, part = 0, turn = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  part += Math.min(100, now - before) / (1000 / 30); before = now;
+  if (!run || !run.film.length) return;
+  while (part >= 1) { part--; if (at < run.film.length - 1) at++; else wait++; }
+  if (wait > 75 && !info.learning) { wait = 0; level(run.won || run.crowd.length ? 0 : run.seed); } // lost: everyone practises this one
+  const dash = run.game === 'dash', a = run.film[at], b = run.film[Math.min(at + 1, run.film.length - 1)], k = at < run.film.length - 1 ? part : 0;
+  const x = a[0] + (b[0] - a[0]) * k, y = a[1] + (b[1] - a[1]) * k, cam = Math.max(0, Math.min(run.solid[0].length - V, x - V * .35));
+  g.fillStyle = dash ? '#171330' : '#101a24'; g.fillRect(0, 0, 1200, 384);
+  g.fillStyle = dash ? '#1f1a40' : '#16232f'; // far away: squares, or hills
+  for (let i = -1; i < 8; i++) if (dash) g.fillRect(i * 200 - (cam * S * .25) % 200, 60 + (i & 1) * 70, 150, 150); else { g.beginPath(); g.arc(i * 260 - (cam * S * .25) % 260 + 120, 356, 150, 0, 7); g.fill(); }
+  for (let c = Math.floor(cam); c < cam + V + 1; c++) for (let r = 0; r < run.solid.length; r++) if (run.solid[r][c] === '1') {
+    const top = r + 1 >= run.solid.length || run.solid[r + 1][c] !== '1', ground = r < 3, px = (c - cam) * S;
+    g.fillStyle = dash ? (ground ? '#2b2360' : '#3b3380') : ground ? '#2a3d33' : '#46566a'; g.fillRect(px, Y(r + 1), S + 1, S + 1);
+    if (top) { g.fillStyle = dash ? '#9d8cff' : ground ? '#5fae83' : '#7f93aa'; g.fillRect(px, Y(r + 1), S + 1, dash ? 3 : 6); }
+  } else if (run.spikes[r][c] === '1') { // they stand on the ground, or hang from a ceiling
+    const px = (c - cam) * S, down = r > 0 && run.solid[r - 1][c] !== '1', foot = down ? Y(r + 1) : Y(r), tip = down ? Y(r) - 4 : Y(r + 1) + 4;
+    g.fillStyle = '#0d0a1e'; g.strokeStyle = '#ff8fa3'; g.lineWidth = 2; g.beginPath(); g.moveTo(px + 3, foot); g.lineTo(px + S / 2, tip); g.lineTo(px + S - 3, foot); g.closePath(); g.fill(); g.stroke();
+  }
+  const flag = (run.goal - cam) * S;
+  g.fillStyle = '#e4ecf2'; g.fillRect(flag + 14, Y(9), 4, 6 * S); g.fillStyle = '#f0b35a'; g.beginPath(); g.moveTo(flag + 18, Y(9)); g.lineTo(flag + 60, Y(8.4)); g.lineTo(flag + 18, Y(7.8)); g.fill();
+  const others = foes(at + k);
+  others.forEach(([fx, fy], i) => {
+    if (!(a[3] >> i & 1) || fy < 0) return;
+    const px = (fx - cam) * S;
+    box(px + 2, Y(fy + .72), S - 6, S * .72, '#c9685f', 12);
+    g.fillStyle = '#fff'; g.fillRect(px + 8, Y(fy + .5), 5, 7); g.fillRect(px + 17, Y(fy + .5), 5, 7);
+  });
+  const left = run.crowd.filter((c) => { // everyone else who tries it; whoever is out stays grey for a moment
+    const n = c.length / 2, i = Math.min(at, n - 1), j = Math.min(at + 1, n - 1), out = at - n + 1, f = out > 0 ? 0 : k, px = (c[2 * i] + (c[2 * j] - c[2 * i]) * f - cam) * S;
+    if (out < 20 && px > -S && px < 1200) player(px, Y(c[2 * i + 1] + (c[2 * j + 1] - c[2 * i + 1]) * f + .95), out > 0, dash && c[2 * j + 1] !== c[2 * i + 1] ? turn : 0, out > 0 ? .35 * (1 - out / 20) : .28);
+    return out <= 0;
+  }).length;
+  const end = at === run.film.length - 1 && wait > 3, lost = end && !run.won;
+  turn = dash && b[1] !== a[1] ? turn + .11 : Math.abs(turn % (Math.PI / 2)) < .15 ? 0 : turn + .15; // the cube turns in the air
+  player((x - cam) * S, Y(y + .95), lost, turn, 1);
+  g.font = '600 26px "Segoe UI"'; g.textAlign = 'center';
+  if (end) { g.fillStyle = run.won ? '#74d6a5' : '#f0b35a'; g.fillText(run.won ? `Finished in ${run.won.toFixed(1)} seconds` : `Got ${Math.round(run.far * 100)}% of the way` + (run.crowd.length || info.learning ? '' : ', so now he practises it'), 600, 60); }
+  g.textAlign = 'left'; g.font = '18px "Segoe UI"'; g.fillStyle = '#a9b8c5';
+  if (run.crowd.length) g.fillText(`${info.learning ? 'Learning' : 'Practising'}: ${run.tried} players try it, ${run.passed} get${run.passed === 1 ? 's' : ''} through. In view: ${left + !lost} of ${run.crowd.length + 1}`, 16, 28);
+  $('now').textContent = `Level ${run.seed}, ${Math.round(Math.min(1, (x - 3) / (run.goal - 3)) * 100)}%`;
+  $('run').className = a[2] & 1 ? 'on' : ''; $('jump').className = a[2] & 2 ? 'on' : '';
+  // his eyes
+  const cx = Math.floor(a[0] + .4), cy = Math.floor(a[1] + .01);
+  e.clearRect(0, 0, 240, 192);
+  for (let i = 0; i < 10; i++) for (let j = 0; j < 8; j++) {
+    const c = cx + i - 1, r = cy + j - 3, solid = run.solid[r] ? run.solid[r][c] === '1' : false, foe = (run.spikes[r] || '')[c] === '1' || others.some(([fx, fy], n) => a[3] >> n & 1 && Math.floor(fx + .5) === c && fy === r);
+    e.fillStyle = foe ? '#c9685f' : i === 1 && j === 3 ? '#5cc8e6' : solid ? '#46566a' : '#17212b';
+    e.fillRect(i * 24 + 1, (7 - j) * 24 + 1, 22, 22);
+  }
+}
+$('new').onclick = () => level();
+document.querySelectorAll('#games button').forEach((b) => { b.onclick = () => choose(b.dataset.game); });
+$('over').onclick = async () => { if (confirm('Forget what he learned and start again from nothing?')) { run = null; seen = ''; await post('over'); setTimeout(poll, 400); } };
+$('learn').onclick = async () => { await post(info.learning ? 'stop' : 'learn'); setTimeout(poll, 400); };
+choose(game); requestAnimationFrame(frame); setInterval(poll, 1000);
+</script>
+</body>
+</html>

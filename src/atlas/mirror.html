@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My phone</title>
+<style>
+  :root { --c: #3fd9ff; --dim: #7fb3c8; --bg: #03070d; --txt: #cdefff; --edge: rgba(63, 217, 255, .35); }
+  * { box-sizing: border-box; margin: 0; }
+  body { height: 100vh; display: flex; flex-direction: column; gap: 8px; padding: 8px; background: var(--bg); color: var(--txt); font: 14px/1.4 system-ui, sans-serif; }
+  #glass { flex: 1; min-height: 0; display: grid; place-items: center; }
+  img { max-width: 100%; max-height: 100%; min-height: 0; border-radius: 14px; cursor: pointer; touch-action: none; user-select: none; }
+  img.old { opacity: .35; }
+  #say { min-height: 1.4em; text-align: center; color: var(--dim); }
+  .row { display: flex; gap: 6px; }
+  .row > * { flex: 1; min-width: 0; height: 36px; border-radius: 18px; border: 1px solid var(--edge); background: #0a1c2a; color: var(--c); font: 600 13px system-ui, sans-serif; }
+  input { flex: 3 !important; padding: 0 14px; color: var(--txt) !important; font-weight: 400 !important; }
+  :focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div id="glass"><img id="pic" alt="Your phone's screen" draggable="false" hidden></div>
+<p id="say" role="status">Connecting to your phone…</p>
+<form class="row" id="write"><input id="text" placeholder="Type on the phone" autocomplete="off" maxlength="2000" aria-label="Text to type on the phone"><button>Type</button><button type="button" data-do="enter">Enter</button></form>
+<div class="row">
+  <button data-key="back">Back</button><button data-key="home">Home</button><button data-key="recents">Apps</button><button data-do="wake">Wake</button><button data-key="lock">Lock</button>
+</div>
+<script>
+const $ = (id) => document.getElementById(id), pic = $('pic');
+let note = 0;
+const post = (path, body) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+
+async function frames() { // one picture after the other, as fast as the phone gives them
+  for (;;) {
+    let ok = false;
+    if (!document.hidden) try {
+      const r = await post('/mirror/shot');
+      if (r.ok) {
+        const old = pic.src;
+        pic.src = URL.createObjectURL(await r.blob());
+        await pic.decode().catch(() => {});
+        URL.revokeObjectURL(old);
+        pic.hidden = false;
+        ok = true;
+        if (Date.now() > note) $('say').textContent = 'Click to tap, drag to swipe, hold to long-press.';
+      } else $('say').textContent = await r.text();
+    } catch { $('say').textContent = 'ATLAS is closed.'; }
+    pic.classList.toggle('old', !ok && !document.hidden);
+    await new Promise((go) => setTimeout(go, ok ? 100 : 1500));
+  }
+}
+
+async function act(body) {
+  let r;
+  try { r = await post('/mirror/do', body); } catch {}
+  if (r && r.ok) return true;
+  note = Date.now() + 4000;
+  $('say').textContent = r ? await r.text() : 'ATLAS is closed.';
+}
+
+let from = null;
+const at = (e) => ({ x: e.offsetX / pic.clientWidth, y: e.offsetY / pic.clientHeight, px: e.offsetX, py: e.offsetY, t: e.timeStamp });
+pic.onpointerdown = (e) => { from = at(e); pic.setPointerCapture(e.pointerId); };
+pic.onpointercancel = () => { from = null; };
+pic.onpointerup = (e) => {
+  if (!from) return;
+  const to = at(e), ms = to.t - from.t, far = Math.hypot(to.px - from.px, to.py - from.py) > 10;
+  act(far ? { do: 'swipe', x: from.x, y: from.y, x2: to.x, y2: to.y, ms } : { do: 'tap', x: from.x, y: from.y, ms: ms > 450 ? 900 : 60 });
+  from = null;
+};
+pic.onwheel = (e) => { if (Date.now() - (pic.last || 0) > 450) { pic.last = Date.now(); const up = e.deltaY > 0; act({ do: 'swipe', x: .5, x2: .5, y: up ? .7 : .35, y2: up ? .35 : .7, ms: 250 }); } };
+$('write').onsubmit = async (e) => { e.preventDefault(); if ($('text').value && await act({ do: 'type', text: $('text').value })) $('text').value = ''; };
+for (const b of document.querySelectorAll('[data-key], [data-do]')) b.onclick = () => act(b.dataset.key ? { do: 'key', key: b.dataset.key } : { do: b.dataset.do });
+frames();
+</script>
+</body>
+</html>

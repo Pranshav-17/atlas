@@ -1,0 +1,82 @@
+# context | what the user says | what should happen, as in requests.txt
+
+[calendar]
+- | I have a networks lecture every Tuesday and Thursday at 11 | agenda add class networks lecture.*\[1, 3\].*\[11, 0\]
+- | put my dentist appointment on the calendar for Saturday at 5 pm | agenda add event dentist.*\[17, 0\]
+- | my operating systems exam is on 14 March at 10 in the morning | agenda add exam operating systems.*03-14.*\[10, 0\]
+- | the python project is due next Friday | agenda add deadline python project
+- | add a viva on the 20th at 2 | agenda add exam viva.*-20.*\[14, 0\]
+- | note down a deadline, scholarship form, on 30 January | agenda add deadline scholarship form.*01-30
+- | I've got a meeting with my guide on Monday at 3 | agenda add event meeting with .*guide.*\[15, 0\]
+- | what's my timetable for tomorrow | agenda day tomorrow
+- | what do I have on Monday | agenda day .*monday
+- | do I have any classes today | agenda kind class today
+- | is there any exam this week | agenda kind exam this week
+- | when's my next exam | agenda kind exam next
+- | when is my dbms exam | agenda when dbms
+- | how many days are left for my dbms exam | agenda when dbms // until
+- | what's coming up this week on my calendar | agenda day .*week
+- | the java lab is cancelled tomorrow | agenda off java lab tomorrow
+- | shift my dentist to 6 pm | agenda move dentist.*\[18, 0\]
+- | my dbms exam got postponed to 20 March | agenda move dbms exam.*03-20
+- | remove the dentist from my calendar | agenda drop dentist
+- | import my timetable from sem6.ics | agenda load sem6
+
+[search everything]
+- | search all my notes and lists for passport | agenda search passport
+- | what do I have saved about the hostel | agenda search .*hostel
+- | find everything about the scholarship | agenda search .*scholarship
+
+[applications]
+- | I applied to Infosys for a summer internship | tracker add .*infosys.*applied
+- | just applied for the data analyst role at Deloitte | tracker add .*deloitte.*applied
+- | add an application for ETH Zurich master's, deadline 15 December | tracker add .*eth zurich.*12-15.*to apply
+- | I got an interview with Google | tracker mark google interview
+- | Google rejected me | tracker mark google rejected
+- | mark the TU Munich application as submitted | tracker mark .*munich applied
+- | where all have I applied | tracker list
+- | how are my applications going | tracker list
+- | what's the next application deadline | tracker next
+
+[routines]
+- | when I plug in my headphones open Spotify | routine add .*headphones.*True.*open spotify
+- | whenever I take off my headphones pause the song | routine add .*headphones.*False.*pause the song
+- | when the charger is unplugged set the brightness to 40 | routine add .*charger.*False.*brightness to 40
+- | when I open vs code play some lofi | routine add .*vs code.*play some lofi
+- | every morning at 7:30 tell me the news | routine daily .* 07:30 day tell me the news
+- | open Zoom every weekday at 9 am | routine daily .* 09:00 weekdays open zoom
+- | what routines do I have | routine list
+- | delete the headphone routine | routine drop headphone
+- | keep quiet hours from 11 at night to 6 in the morning | routine quiet \[\[23, 0\], \[6, 0\]\]
+- | stop giving me battery warnings | routine warn battery False
+
+[quiz]
+- | quiz me from this pdf | quiz start this pdf
+- | test me on my unit 3 notes | quiz start .*unit 3 notes
+- | ask me some questions from this chapter | quiz start this chapter
+- | quiz me on my flashcards | quiz start cards
+- | make a flashcard: what does RAM stand for? random access memory | quiz card what does ram stand for random access memory
+- | how many flashcards are due | quiz count
+
+[not these]
+- | remember that my exam is on Friday | remember .*exam
+- | remind me to submit the assignment tomorrow at 9 am | remind .*09:00.*assignment
+- | when is the gate exam next year | search_web .*gate // say:.
+- | when I plug in my headphones there is no sound | none // control_screen .* // steps .*sound // look_at_screen // system_status
+- | what is a deadline | say:.
+- | open my calendar app | open_app .*calendar
+
+[second look]
+# these went wrong the first time
+- | I have physics every Tuesday at 10 | agenda add class physics class
+- | submission of java file is on 10 January | agenda add deadline java file submission
+- | do I have college tomorrow | agenda kind class tomorrow
+- | any exams coming up | agenda kind exam
+- | am I free tomorrow | agenda day tomorrow
+- | my maths class got cancelled | agenda off maths class
+- | Google rejected my application | tracker mark google rejected
+- | I didn't get the Google internship | tracker mark google.*rejected
+- | what's the deadline for the Munich application | tracker how .*munich
+- | look for wifi in my notes | agenda search wifi
+- | where did I write the wifi password | agenda search .*wifi password
+- | note down a deadline, scholarship form, on 30 January | agenda add deadline

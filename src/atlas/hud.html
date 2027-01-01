@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATLAS</title>
+<style>
+  :root {
+    --bg: #0b0f14; --card: #121920; --card2: #1a232d; --line: #25313d; --txt: #e4ecf2; --mute: #8fa1b1;
+    --c: #5cc8e6; --warn: #f0b35a; --bad: #f28585; --good: #74d6a5; --r: 14px;
+    --mine: #17394a; --on: #06222b; --off: #2b8ba6; --deep: #0a1118; --mid: #15384a; --high: #4fb4d3; --ink: #9fd8ea; --glow: #ffffff; /* the map's */
+    color-scheme: dark;
+  }
+  /*looks*/
+  :root[data-look] {
+    --bg: var(--deep); --card: color-mix(in oklab, var(--deep) 70%, var(--mid)); --card2: color-mix(in oklab, var(--deep) 42%, var(--mid)); --line: color-mix(in oklab, var(--mid) 78%, var(--ink));
+    --txt: var(--text); --mute: var(--soft); --c: var(--ink); --mine: color-mix(in oklab, var(--mid) 82%, var(--high)); --on: var(--deep); --off: color-mix(in oklab, var(--high) 80%, var(--mid));
+  }
+  :root[data-look] body { background: linear-gradient(155deg, var(--deep) 30%, var(--mid)); }
+  :root[data-look] .card { background: color-mix(in srgb, var(--card) 62%, transparent); }
+  :root[data-look=paper] #ground { opacity: .35; }
+  :root[data-look=paper] { --warn: #8a4b00; --bad: #a8281c; --good: #2c6b45; --off: #1f7a8c; color-scheme: light; }
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body {
+    display: grid; grid-template: auto minmax(0, 1fr) / 270px minmax(0, 1fr) 300px; gap: 14px; padding: 14px 18px 18px;
+    background: var(--bg); color: var(--txt); font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; overflow: hidden;
+  }
+  h1 { font-size: 17px; font-weight: 600; letter-spacing: .22em; }
+  h2 { font-size: 13px; font-weight: 600; color: var(--mute); }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; border-radius: 10px; }
+  input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+  .btn { padding: 8px 14px; background: var(--card2); border: 1px solid var(--line); }
+  .btn:hover { border-color: var(--c); }
+  .btn.main { background: var(--c); border-color: var(--c); color: var(--on); font-weight: 600; }
+  .btn.bad { color: var(--bad); }
+  #phone:not([data-is=""])[data-is]::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; border: 2px solid var(--warn); }
+  #phone[data-is=on]::before { background: var(--good); border-color: var(--good); }
+  .scroll { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+
+  header { grid-column: 1 / -1; display: flex; align-items: center; gap: 22px; min-width: 0; }
+  #meters { display: flex; gap: 20px; margin-left: auto; color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+  #meters b { color: var(--txt); font-weight: 600; }
+  #meters .high b { color: var(--warn); }
+  #clock { font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  header nav { display: flex; gap: 6px; }
+
+  #ground { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: .55; }
+  .card { background: color-mix(in srgb, var(--card) 86%, transparent); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; min-height: 0; }
+  #left { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+  #him { text-align: center; padding: 12px 16px 18px; }
+  #core { width: 100%; height: 190px; display: block; margin: 0 auto; transition: filter .4s, opacity .4s; }
+  #core.off { filter: grayscale(1); opacity: .45; }
+  #state { font-size: 17px; font-weight: 600; min-height: 26px; }
+  #tool { color: var(--mute); font-size: 13px; min-height: 20px; }
+  #steps { list-style: none; padding: 0; margin: 2px auto 0; width: fit-content; max-width: 100%; text-align: left; font-size: 13.5px; }
+  #steps li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mute); }
+  #steps li::before { content: "·"; display: inline-block; width: 20px; }
+  #steps [data-is=done]::before { content: "✓"; color: var(--good); }
+  #steps [data-is=now] { color: var(--txt); } #steps [data-is=now]::before { content: "›"; color: var(--c); }
+  #steps [data-is=failed]::before { content: "✕"; color: var(--bad); }
+  #him .row { display: flex; gap: 8px; margin-top: 12px; }
+  #him .row button { flex: 1; }
+  #quick { display: grid; grid-auto-flow: dense; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; flex: 1; }
+  #quick h2, #quick .wide { grid-column: 1 / -1; }
+  #quick button { padding: 9px 10px; text-align: left; font-size: 14px; }
+  #quick .long { grid-column: 1 / -1; }
+
+  #talk { display: flex; flex-direction: column; padding: 0; }
+  #lines { flex: 1; padding: 20px 22px 8px; }
+  #lines:empty { display: none; }
+  #top { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  #seek { flex: 1; min-width: 0; height: 34px; padding: 0 12px; border: 0; background: none; }
+  #seek:focus { outline: none; }
+  #top .btn { padding: 5px 12px; font-size: 13.5px; }
+  #found { flex: 1; padding: 16px 22px; }
+  #found .line { max-width: 100%; margin: 0 0 12px; padding: 0; background: none; }
+  #found small { display: block; color: var(--mute); font-size: 12px; }
+  mark { background: color-mix(in oklab, var(--c) 30%, transparent); color: inherit; border-radius: 3px; }
+  .line { position: relative; width: fit-content; max-width: min(88%, 640px); margin-bottom: 12px; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .user { margin-left: auto; padding: 8px 14px; border-radius: 16px 16px 4px 16px; background: var(--mine); }
+  .info { color: var(--mute); font-size: 13px; }
+  .soft { opacity: .6; }
+  .acts { position: absolute; top: -22px; display: flex; white-space: nowrap; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--card2); opacity: 0; pointer-events: none; transition: opacity .12s; }
+  .user .acts { right: 0; } .atlas .acts { left: 0; }
+  .line:hover .acts, .acts:focus-within { opacity: 1; pointer-events: auto; }
+  .acts button { padding: 1px 9px; font-size: 12.5px; color: var(--mute); }
+  .acts button:hover { color: var(--txt); }
+  .atlas:not(:last-child) .why, #found .why { display: none; }
+  .user::after { content: attr(data-time); display: block; text-align: right; font-size: 11px; color: var(--mute); }
+  .day { margin: 18px auto 14px; color: var(--mute); font-size: 12px; text-align: center; }
+  #hello { margin: auto; padding: 24px; text-align: center; color: var(--mute); }
+  #hello p:first-child { font-size: 24px; font-weight: 600; color: var(--txt); }
+  #hello div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+  .bar { display: flex; align-items: center; gap: 10px; margin: 0 14px 12px; padding: 10px 14px; border-radius: 12px; background: color-mix(in oklab, var(--warn) 15%, var(--bg)); color: var(--warn); }
+  .bar span { flex: 1; }
+  #mode { margin-top: 12px; background: color-mix(in oklab, var(--c) 14%, var(--bg)); color: var(--c); }
+  #day li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 0 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  #day time { color: var(--mute); font-variant-numeric: tabular-nums; }
+  #day small { grid-column: 2; }
+  #day .wrong small { color: var(--warn); }
+  #dRead .body { text-align: center; padding: 34px 40px 40px; }
+  #rAt { margin-left: auto; margin-right: 14px; color: var(--mute); }
+  #rText { font-size: 30px; line-height: 1.35; font-weight: 600; outline: none; }
+  #rNote { margin-top: 24px; font-size: 17px; color: var(--warn); }
+  #ask { display: flex; gap: 8px; padding: 12px 14px 14px; border-top: 1px solid var(--line); }
+  #cmd { flex: 1; min-width: 0; height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); }
+  #cmd:focus { outline: none; border-color: var(--c); }
+
+  #right { display: flex; flex-direction: column; gap: 14px; }
+  #right section { display: flex; flex-direction: column; gap: 8px; }
+  #right .card:nth-child(1) { flex: 0 1 auto; max-height: 40%; }
+  #right .card:nth-child(2) { flex: 1; }
+  #right .card:nth-child(3) { flex: 0 1 auto; max-height: 30%; }
+  .items { list-style: none; padding: 0; min-height: 0; }
+  .items li { display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; overflow-wrap: anywhere; }
+  .items li > span { flex: 1; min-width: 0; }
+  .items small { display: block; color: var(--mute); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .items .due { color: var(--c); }
+  .x { width: 26px; height: 26px; flex: none; color: var(--mute); }
+  .x:hover { color: var(--bad); }
+  .none { color: var(--mute); font-size: 13.5px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tabs button { padding: 3px 11px; font-size: 13px; color: var(--mute); border: 1px solid var(--line); border-radius: 99px; }
+  .tabs [aria-pressed=true] { color: var(--txt); border-color: var(--c); }
+  #modes { flex-wrap: nowrap; }
+  #addItem input, #find { width: 100%; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
+
+  dialog { margin: auto; width: min(620px, 92vw); max-height: 84vh; padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); color: var(--txt); }
+  dialog[open] { display: flex; flex-direction: column; }
+  dialog::backdrop { background: rgba(4, 7, 10, .72); }
+  dialog > header { padding: 16px 20px 12px; justify-content: space-between; }
+  dialog h1 { letter-spacing: 0; }
+  dialog .body { padding: 4px 20px 20px; }
+  #dHelp { height: 84vh; }
+  dialog h2 { margin: 18px 0 6px; }
+  .set { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .set small { display: block; color: var(--mute); }
+  .set input { appearance: none; flex: none; width: 42px; height: 24px; border-radius: 12px; background: var(--line); position: relative; cursor: pointer; }
+  .set input::after { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 18px; border-radius: 50%; background: var(--txt); transition: translate .15s; }
+  .set input:checked { background: var(--off); }
+  .set input:checked::after { translate: 18px; }
+  #looks { display: flex; gap: 14px; }
+  #looks button { width: 64px; padding: 6px 0; font-size: 12px; line-height: 1.25; color: var(--mute); }
+  #looks i { display: block; width: 40px; height: 40px; margin: 0 auto 6px; border-radius: 47% 53% 50% 50% / 52% 46% 54% 48%;
+    background: radial-gradient(circle at 46% 44%, var(--high) 17%, var(--ink) 18% 20%, var(--mid) 24% 36%, var(--ink) 37% 39%, var(--deep) 46% 56%, var(--ink) 57% 59%, var(--deep) 60%); }
+  #looks [aria-checked=true] { color: var(--txt); font-weight: 600; }
+  #looks [aria-checked=true] i { outline: 2px solid var(--c); outline-offset: 3px; }
+  .eg { display: inline-block; margin: 0 6px 6px 0; padding: 5px 11px; font-size: 14px; background: var(--card2); border: 1px solid var(--line); text-align: left; }
+  .eg:hover { border-color: var(--c); }
+  .big { display: block; font-size: 20px; font-weight: 600; user-select: all; overflow-wrap: anywhere; margin: 4px 0 14px; }
+  #pCode { font-size: 34px; letter-spacing: .15em; color: var(--c); }
+
+  @media (max-width: 1080px) {
+    body { grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+    #right { grid-column: 1 / -1; flex-direction: row; height: 190px; }
+    #right .card:nth-child(n) { flex: 1; max-height: none; min-width: 0; }
+    #meters span:nth-child(n+3):not(:last-child) { display: none; }
+  }
+  @media (max-width: 760px) {
+    body { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+    #left { flex-direction: row; }
+    #him { display: flex; align-items: center; gap: 14px; padding: 8px 14px; flex: 1; }
+    #him .row { margin: 0 0 0 auto; }
+    #core { width: 72px; height: 54px; margin: 0; }
+    #quick, #meters { display: none; }
+  }
+  @media (max-height: 700px) { #core { height: 130px; } }
+  @media (max-height: 620px) and (max-width: 1080px) { #right { display: none; } }
+</style>
+</head>
+<body>
+<canvas id="ground" aria-hidden="true"></canvas>
+<header>
+  <h1>ATLAS</h1>
+  <div id="meters" aria-label="The laptop">
+    <span id="mCpu">CPU <b>–</b></span><span id="mRam">Memory <b>–</b></span><span id="mGpu">GPU <b>–</b></span><span id="mVram">Graphics memory <b>–</b></span><span id="mBat">Battery <b>–</b></span>
+  </div>
+  <time id="clock"></time>
+  <nav>
+    <button class="btn" id="help">What I can do</button>
+    <button class="btn" id="phone">Phone</button>
+    <button class="btn" id="settings">Settings</button>
+  </nav>
+</header>
+
+<div id="left">
+  <section class="card" id="him" aria-label="ATLAS">
+    <canvas id="core" aria-hidden="true"></canvas>
+    <div id="state" role="status">Waking up…</div>
+    <div id="tool"></div>
+    <ol id="steps" aria-label="Steps"></ol>
+    <div class="row"><button class="btn main" id="mic" title="Or press Space">Talk</button><button class="btn" id="stop" title="Or press Esc">Stop</button></div>
+  </section>
+  <section class="card scroll" id="quick" aria-label="Quick actions">
+    <h2>Quick actions</h2>
+  </section>
+</div>
+
+<main class="card" id="talk" aria-label="Conversation">
+  <div id="top"><input id="seek" type="search" placeholder="Search our chat" maxlength="100" aria-label="Search our chat"><button class="btn" id="today">Today</button></div>
+  <div class="bar" id="mode" hidden><span></span><button class="btn">Leave</button></div>
+  <div id="found" class="scroll" hidden></div>
+  <div id="lines" class="scroll" aria-live="polite"></div>
+  <div id="hello">
+    <p id="greet">Hello.</p><p>Say “Atlas” and what you need, or type it below.</p>
+    <div id="tries"></div>
+  </div>
+  <div class="bar" id="ring" hidden><span></span><button class="btn">Okay</button></div>
+  <div class="bar" id="confirm" hidden><span>Shall I?</span><button class="btn" data-say="no">No</button><button class="btn main" data-say="yes">Yes</button></div>
+  <form id="ask">
+    <input id="cmd" placeholder="Ask or tell me anything" autocomplete="off" maxlength="500" aria-label="Request">
+    <button class="btn main">Send</button>
+  </form>
+</main>
+
+<div id="right">
+  <section class="card" aria-label="Coming up"><h2>Coming up</h2><ul class="items scroll" id="next"></ul></section>
+  <section class="card" aria-label="Lists">
+    <div class="tabs" id="tabs"></div><ul class="items scroll" id="items" style="flex: 1"></ul>
+    <form id="addItem"><input placeholder="Add something" maxlength="120" aria-label="Add to this list"></form>
+  </section>
+  <section class="card" aria-label="Notes"><h2>Notes</h2><ul class="items scroll" id="notes"></ul></section>
+</div>
+
+<dialog id="dHelp" aria-label="What I can do">
+  <header><h1>What I can do</h1><button class="btn" data-close>Close</button></header>
+  <div class="body scroll">
+    <input id="find" placeholder="Search, for example: timer" aria-label="Search">
+    <p class="none" style="margin-top: 10px">These are examples: say it your own way. Click one to put it in the box.</p>
+    <div id="groups"></div>
+  </div>
+</dialog>
+
+<dialog id="dToday" aria-label="Today">
+  <header><h1>Today</h1><button class="btn" data-close>Close</button></header>
+  <div class="body scroll"><p class="none" id="dayIs"></p><ul class="items" id="day"></ul></div>
+</dialog>
+
+<dialog id="dRead" aria-label="Learn my voice">
+  <header><h1>Read this aloud</h1><span id="rAt"></span><button class="btn">Cancel</button></header>
+  <div class="body"><p id="rText" tabindex="-1" autofocus aria-live="polite"></p><p id="rNote"></p></div>
+</dialog>
+
+<dialog id="dSet" aria-label="Settings">
+  <header><h1>Settings</h1><button class="btn" data-close>Close</button></header>
+  <div class="body scroll">
+    <label class="set"><span>Listen for “Atlas”<small>Everything he hears stays on this laptop.</small></span><input type="checkbox" role="switch" data-set="mic"></label>
+    <label class="set"><span>Only my voice<small>He ignores other people, the TV and videos. Talk still works for anyone. A good recording of you could fool him.</small></span><input type="checkbox" role="switch" data-set="mine"></label>
+    <div class="set"><span>Learn my voice<small>You read five short sentences aloud. He keeps 256 numbers, not the recording.</small></span><button class="btn" id="learn">Start</button></div>
+    <div class="set"><span>Who is here<small>Private keeps nothing of what you say. Guest also hides what’s yours, and answers any voice. It isn’t a lock: anyone at the laptop can leave it.</small></span><div class="tabs" id="modes" role="radiogroup" aria-label="Who is here"><button role="radio" value="">Me</button><button role="radio" value="private">Private</button><button role="radio" value="guest">Guest</button></div></div>
+    <label class="set"><span>A soft sound when he heard you</span><input type="checkbox" role="switch" data-set="tick"></label>
+    <label class="set"><span>Quieter at night<small>Half as loud from 10 in the evening to 7.</small></span><input type="checkbox" role="switch" data-set="night"></label>
+    <label class="set"><span>Light mode<small>After five quiet minutes his language model leaves the memory: 1 GB free, and 3.7 GB on the graphics card. The next hard question takes about 6 seconds longer.</small></span><input type="checkbox" role="switch" data-set="light"></label>
+    <label class="set"><span>Start with Windows<small>Quietly, without this window. Closing the window then leaves him on.</small></span><input type="checkbox" role="switch" data-set="startup"></label>
+    <label class="set"><span>Stay reachable from my phone<small>Keeps the laptop awake while it's plugged in and a phone is paired.</small></span><input type="checkbox" role="switch" data-set="reachable"></label>
+    <label class="set"><span>Desk buddy<small>The little face at the top of the screen. Ctrl+Alt+B does this too, and so does the face next to the clock.</small></span><input type="checkbox" role="switch" data-set="buddy"></label>
+    <div class="set"><span>Look</span><div id="looks" role="radiogroup" aria-label="Look"></div></div>
+    <div class="set"><span>Our chat<small>Kept on this laptop, so it's here when you open me.</small></span><button class="btn" id="clear">Clear chat</button></div>
+    <h2>What I know about you</h2><ul class="items" id="facts"></ul>
+    <h2>What you taught me</h2><ul class="items" id="lessons"></ul>
+    <p style="margin-top: 20px; display: flex; align-items: center; justify-content: space-between"><button class="btn bad" id="off">Turn ATLAS off</button><span class="none" id="version"></span></p>
+  </div>
+</dialog>
+
+<dialog id="dPair" aria-label="Phone">
+  <header><h1>Your phone</h1><button class="btn" data-close>Close</button></header>
+  <div class="body">
+    <p id="pMsg"></p>
+    <div id="pOk" style="margin-top: 14px">
+      <p>1. On your phone, with Tailscale on, open <span class="big" id="pUrl"></span></p>
+      <p>2. Type this code within 5 minutes <span class="big" id="pCode"></span></p>
+    </div>
+    <p style="margin-top: 14px"><button class="btn main" id="pView" hidden>See my phone</button> <button class="btn bad" id="pForget">Remove this phone</button></p>
+  </div>
+</dialog>
+
+<script type="text/plain" id="map">@map@</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+let ws, state = 'booting', level = 0, last = null, data = null, tab = '', asked = [], back = 0, day = '', reading = 0, spoke = 0;
+
+function connect() {
+  ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onmessage = (e) => on(JSON.parse(e.data));
+  ws.onclose = () => { setState('offline'); setTimeout(connect, 1000); };
+}
+const send = (m) => ws && ws.readyState === 1 && ws.send(JSON.stringify(m));
+const say = (text) => send({ type: 'ask', text });
+
+// -- the conversation
+function add(cls, text, at) {
+  const box = $('lines'), low = box.scrollHeight - box.scrollTop - box.clientHeight < 80;  // don't pull someone down who is reading above
+  $('hello').hidden = true;
+  const when = new Date(at ? at * 1000 : Date.now()), today = when.toDateString();
+  if (today !== day) {
+    day = today;
+    box.append(el('div', 'day', today === new Date().toDateString() ? 'Today' : when.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })));
+  }
+  const d = el('div', 'line ' + cls);
+  d.append(el('span', '', text));
+  if (cls !== 'info') d.append(acts(cls, () => d.firstElementChild.textContent.trim()));
+  d.dataset.time = when.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  box.append(d);
+  while (box.childElementCount > 600) box.firstElementChild.remove();
+  if (low) box.scrollTop = 1e9;
+  return d;
+}
+function acts(cls, text) {
+  const box = el('div', 'acts');
+  const button = (name, tip, go) => { const b = el('button', name === 'Why?' ? 'why' : '', name); b.title = tip; b.onclick = () => go(b); box.append(b); };
+  if (cls === 'user') {
+    button('Edit', 'Put it in the box', () => { $('cmd').value = text(); $('cmd').focus(); });
+    button('Again', 'Ask the same once more', () => say(text()));
+  } else button('Why?', 'Why did he do that?', () => say('why did you do that?'));
+  button('Copy', 'Copy the text', async (b) => { await navigator.clipboard.writeText(text()); b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1200); });
+  return box;
+}
+function soft(text) {  // the words so far, while they are still being said
+  let d = document.querySelector('.soft');
+  if (!text) { if (d) d.remove(); return; }
+  if (!d) { d = el('div', 'line user soft'); $('lines').append(d); $('hello').hidden = true; }
+  d.textContent = text + ' …';
+  $('lines').scrollTop = 1e9;
+}
+function ticks(all, at) { $('steps').replaceChildren(...all.map((s, i) => { const li = el('li', '', s); li.title = s; li.dataset.is = i < at ? 'done' : i > at ? 'next' : 'now'; return li; })); }
+const STATES = { booting: 'Waking up…', idle: 'Say “Atlas”', listening: 'I hear you', thinking: 'Thinking…', speaking: 'Speaking', error: "I can't hear the mic", offline: 'ATLAS is off' };
+function setState(s) {
+  state = s;
+  $('state').textContent = s === 'idle' && data && !data.settings.mic ? 'Not listening' : STATES[s] || s;
+  if (s === 'idle') { $('tool').textContent = ''; soft(); document.querySelectorAll('#steps [data-is=now]').forEach((li) => { li.dataset.is = 'failed'; }); refresh(); }
+}
+function on(ev) {
+  if (ev.type === 'level') level = Math.max(level, ev.v);
+  else if (ev.type === 'state') setState(ev.state);
+  else if (ev.type === 'replay') { $('lines').replaceChildren(); last = null; day = ''; $('hello').hidden = false; ev.events.filter((e) => e.type !== 'confirm').forEach(on); $('lines').scrollTop = 1e9; }
+  else if (ev.type === 'partial') soft(ev.text);
+  else if (ev.type === 'steps') ticks(ev.all, ev.at);
+  else if (ev.type === 'today') openToday();
+  else if (ev.type === 'user') { soft(); ticks([], 0); add('user', ev.text, ev.at); last = null; $('confirm').hidden = true; }
+  else if (ev.type === 'atlas') {
+    if (ev.at - spoke > 20) last = null;  // a reminder later on isn't part of the last answer
+    spoke = ev.at;
+    last = last || add('atlas', '', ev.at); last.firstElementChild.textContent += ev.text;
+    $('lines').scrollTop = 1e9;
+  }
+  else if (ev.type === 'tool') $('tool').textContent = ev.name.replace(/_/g, ' ');
+  else if (ev.type === 'info') { add('info', ev.text, ev.at); last = null; }
+  else if (ev.type === 'confirm') { $('confirm').hidden = false; $('lines').scrollTop = 1e9; }
+  else if (ev.type === 'ring') { $('ring').firstElementChild.textContent = '⏰ ' + ev.text; $('ring').hidden = false; $('lines').scrollTop = 1e9; }
+  else if (ev.type === 'reminders') refresh();
+  else if (ev.type === 'help') openHelp();
+  else if (ev.type === 'pair') {
+    $('pMsg').textContent = ev.problem || (ev.paired ? 'A phone is paired. Pairing another one replaces it.' : ev.ended ? 'Your phone wasn\u2019t used for 30 days, so its pairing ended. Pair it again here.' : 'Control ATLAS from your phone, anywhere.');
+    $('pOk').hidden = !ev.url; $('pUrl').textContent = ev.url; $('pCode').textContent = ev.code;
+    $('pForget').hidden = !ev.paired; $('pView').hidden = !ev.app;
+    if (!$('dPair').open) $('dPair').showModal();
+  }
+}
+
+// -- reminders, lists, notes, settings
+async function refresh() {
+  try { draw(await (await fetch('/panel')).json()); } catch {}
+}
+async function change(what, more) {
+  draw(await (await fetch('/panel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ what, ...more }) })).json());
+}
+function rows(id, items, none, make) {
+  $(id).replaceChildren(...(items.length ? items.map(make) : [el('li', 'none', none)]));
+}
+function row(text, small, remove, label) {
+  const li = el('li'), t = el('span', '', text), x = el('button', 'x', '✕');
+  if (small) t.append(el('small', small.cls, small.text));
+  x.setAttribute('aria-label', label + ' ' + text); x.title = label;
+  x.onclick = remove;
+  li.append(t, x);
+  return li;
+}
+function left(at) {
+  const s = Math.max(0, Math.round(at - Date.now() / 1000)), p = (n) => String(n).padStart(2, '0');
+  return s >= 3600 ? `${Math.floor(s / 3600)}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}` : `${Math.floor(s / 60)}:${p(s % 60)}`;
+}
+function draw(d) {
+  data = d;
+  const names = { timer: 'Timer', alarm: 'Alarm', study: 'Study round', reminder: 'Reminder' };
+  rows('next', d.next, 'Nothing set. Try “remind me at 6 to call mom”.', (r) => {
+    const soon = r.kind === 'timer' || r.kind === 'study';
+    const li = row(r.what || names[r.kind], { cls: soon ? 'due' : '', text: soon ? left(r.at) : r.when + (r.repeat ? ', repeats' : '') }, () => change('next', { at: r.id }), 'Cancel');
+    if (soon) li.querySelector('small').dataset.at = r.at;
+    return li;
+  });
+  const lists = { 'to-do': [], shopping: [], ...d.lists };
+  if (!(tab in lists)) tab = Object.keys(lists).find((k) => lists[k].length) || 'to-do';
+  $('tabs').replaceChildren(...Object.keys(lists).map((k) => {
+    const b = el('button', '', k[0].toUpperCase() + k.slice(1) + (lists[k].length ? ' ' + lists[k].length : ''));
+    b.setAttribute('aria-pressed', k === tab); b.onclick = () => { tab = k; draw(data); };
+    return b;
+  }));
+  rows('items', lists[tab], 'This list is empty.', (t, i) => row(t, null, () => change('item', { name: tab, at: i, was: t }), 'Done with'));
+  rows('notes', d.notes.map((t, i) => [t, i]).reverse(), 'No notes yet. Try “take a note, …”.', ([t, i]) => row(t, null, () => change('note', { at: i, was: t }), 'Delete'));
+  rows('facts', d.facts, 'Nothing yet. I pick things up as we talk.', (t, i) => row(t, null, () => change('fact', { at: i, was: t }), 'Forget'));
+  rows('lessons', d.lessons, 'Nothing yet. Say “when I say study time, start a pomodoro”.', (t, i) => row(t, null, () => change('lesson', { at: i }), 'Forget'));
+  document.querySelectorAll('[data-set]').forEach((b) => { b.checked = d.settings[b.dataset.set]; });
+  const mode = d.settings.mode;
+  $('version').textContent = 'ATLAS ' + d.settings.version;
+  for (const b of $('modes').children) { b.setAttribute('aria-checked', b.value === mode); b.setAttribute('aria-pressed', b.value === mode); }
+  $('mode').hidden = !mode;
+  $('mode').firstElementChild.textContent = mode === 'guest' ? 'Guest mode: what’s yours is hidden, and nothing is kept.' : 'Private: nothing of this is kept.';
+  if (JSON.stringify(d.quick) !== quick) {
+    quick = JSON.stringify(d.quick);
+    $('quick').replaceChildren($('quick').firstElementChild, ...d.quick.map(([name, text]) => { const b = el('button', 'btn' + (name.length > 15 ? ' long' : ''), name); b.title = text; b.onclick = () => say(text); return b; }));
+  }
+  clearTimeout(reading);
+  if (d.read && d.read.text) {
+    $('rAt').textContent = d.read.at; $('rText').textContent = `“${d.read.text}”`;
+    $('rNote').textContent = state === 'listening' ? 'I hear you…' : d.read.again || (d.read.at[0] === '1' ? 'Wait until I stop speaking. A chime means I got it.' : 'Got it. Now this one.');
+    $('dSet').close();
+    if (!$('dRead').open) $('dRead').showModal();
+    reading = setTimeout(refresh, 500);
+  } else $('dRead').close();
+  const h = new Date().getHours();
+  $('greet').textContent = `Good ${h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'}${d.name ? ', ' + d.name.split(' ')[0] : ''}.`;
+  if (state === 'idle') $('state').textContent = d.settings.mic ? STATES.idle : 'Not listening';
+}
+document.querySelectorAll('[data-set]').forEach((b) => { b.onchange = () => change(b.dataset.set, { on: b.checked }).then(() => setTimeout(refresh, 600)); });
+$('addItem').onsubmit = (e) => { e.preventDefault(); const i = e.target.firstElementChild; if (i.value.trim()) change('add', { name: tab, was: i.value.trim() }); i.value = ''; };
+
+// -- looking back
+let quick = '', typing = 0;
+function marked(text, words) {  // the words that were looked for stand out
+  const out = el('span'), low = text.toLowerCase();
+  for (let i = 0; i < text.length;) {
+    const w = words.find((x) => low.startsWith(x, i)), from = i;
+    if (w) { out.append(el('mark', '', text.slice(i, i += w.length))); continue; }
+    while (i < text.length && !words.some((x) => low.startsWith(x, i))) i++;
+    out.append(text.slice(from, i));
+  }
+  return out;
+}
+$('seek').oninput = () => { clearTimeout(typing); typing = setTimeout(async () => {
+  const words = $('seek').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const hits = words.length ? await (await fetch('/chat?find=' + encodeURIComponent(words.join(' ')))).json() : [];
+  $('found').hidden = !words.length; $('lines').style.display = words.length ? 'none' : '';
+  $('found').replaceChildren(...(hits.length ? hits.reverse().map((m) => {
+    const d = el('div', 'line ' + m.type), at = new Date(m.at * 1000);
+    d.append(el('small', '', (m.type === 'user' ? 'You, ' : 'ATLAS, ') + at.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })), marked(m.text.trim(), words), acts(m.type, () => m.text.trim()));
+    return d;
+  }) : [el('p', 'none', 'Nothing in our chat with that.')]));
+  if (!words.length) $('lines').scrollTop = 1e9;
+}, 150); };
+$('seek').onkeydown = (e) => { if (e.key === 'Escape') { e.stopPropagation(); $('seek').value = ''; $('seek').oninput(); } };
+async function openToday() {
+  const all = await (await fetch('/today')).json(), wrong = all.filter((r) => r.wrong).length;
+  $('dayIs').textContent = all.length ? `${all.length} request${all.length > 1 ? 's' : ''}, ${wrong || 'none'} of them went wrong.` : 'Nothing yet.';
+  $('day').replaceChildren(...all.reverse().map((r) => {
+    const li = el('li', r.wrong ? 'wrong' : '');
+    li.append(el('time', '', new Date(r.at * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })), el('span', '', r.said), el('small', '', r.reply || 'No answer'));
+    return li;
+  }));
+  if (!$('dToday').open) $('dToday').showModal();
+}
+$('today').onclick = openToday;
+$('mode').lastElementChild.onclick = () => change('mode', { name: '' });
+for (const b of $('modes').children) b.onclick = () => change('mode', { name: b.value });
+
+// -- what he can do
+function example(text) {
+  const b = el('button', 'eg', text);
+  b.onclick = () => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); $('cmd').value = text; $('cmd').focus(); };
+  return b;
+}
+function openHelp() {
+  const want = $('find').value.trim().toLowerCase();
+  $('groups').replaceChildren(...(data ? data.help : []).flatMap(([name, all]) => {
+    const hits = name.toLowerCase().includes(want) ? all : all.filter((t) => t.toLowerCase().includes(want));
+    return hits.length ? [el('h2', '', name), ...hits.map(example)] : [];
+  }));
+  if (!$('groups').childElementCount) $('groups').append(el('p', 'none', 'No example with that. Just try saying it.'));
+  if (!$('dHelp').open) $('dHelp').showModal();
+}
+$('find').oninput = openHelp;
+$('tries').append(...['give me my morning briefing', 'play Believer on YouTube', 'remind me in 20 minutes to stretch', 'what can you do'].map(example));
+
+// -- buttons and keys
+document.querySelectorAll('[data-say]').forEach((b) => { b.onclick = () => { $('confirm').hidden = true; say(b.dataset.say); }; });
+document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => b.closest('dialog').close(); });
+$('ask').onsubmit = (e) => {
+  e.preventDefault();
+  const text = $('cmd').value.trim();
+  if (text) { say(text); asked.push(text); back = asked.length; $('cmd').value = ''; }
+};
+$('cmd').onkeydown = (e) => { // the arrows bring back what was typed before
+  if ((e.key === 'ArrowUp' && back > 0) || (e.key === 'ArrowDown' && back < asked.length)) { e.preventDefault(); back += e.key === 'ArrowUp' ? -1 : 1; e.target.value = asked[back] || ''; }
+};
+$('mic').onclick = () => { send({ type: 'listen' }); setTimeout(refresh, 300); };
+$('stop').onclick = () => { $('ring').hidden = $('confirm').hidden = true; send({ type: 'stop' }); };
+$('ring').lastElementChild.onclick = () => { $('ring').hidden = true; send({ type: 'stop' }); };
+$('help').onclick = () => { $('find').value = ''; openHelp(); $('find').focus(); };
+$('learn').onclick = () => change('learn', { on: true });
+$('dRead').querySelector('button').onclick = $('dRead').oncancel = () => change('learn', { on: false });
+$('settings').onclick = () => { refresh(); $('dSet').showModal(); };
+$('phone').onclick = () => send({ type: 'pair' });
+$('pView').onclick = () => { send({ type: 'view' }); $('dPair').close(); };
+$('pForget').onclick = () => { send({ type: 'unpair' }); $('dPair').close(); };
+$('clear').onclick = () => { if (confirm('Delete our whole chat? This can\'t be undone.')) { change('chat'); $('dSet').close(); } };
+$('off').onclick = () => send({ type: 'off' });
+document.addEventListener('keydown', (e) => {
+  if (document.querySelector('dialog[open]')) return;
+  if (e.key === 'Escape') $('stop').click();
+  if (e.code === 'Space' && !/INPUT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); $('mic').click(); }
+  else if (e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey && document.activeElement === document.body) $('cmd').focus(); // just start typing
+});
+
+// -- the laptop
+function meter(id, text, high) { $(id).lastElementChild.textContent = text; $(id).classList.toggle('high', high); }
+async function poll() {
+  if (document.hidden) return;
+  try {
+    const s = await (await fetch('/status')).json();
+    const there = { on: ['Phone: on', 'Accessibility is on for him on your phone.'], off: ['Phone: off', 'Accessibility is off for him on your phone. Press Side and Volume up together on it.'], away: ['Phone: no answer', 'Your phone doesn\u2019t answer. Is he on there, and is Tailscale on?'], ended: ['Phone: pair again', 'Your phone wasn\u2019t used with him for 30 days, so its pairing ended. Press here to pair it again.'] }[s.phone] || ['Phone', 'Connect your phone'];
+    $('phone').textContent = there[0]; $('phone').title = there[1]; $('phone').dataset.is = s.phone;
+    meter('mCpu', s.cpu.toFixed(0) + '%', s.cpu > 85);
+    meter('mRam', s.ram.toFixed(0) + '%', s.ram > 88);
+    if (s.gpu && s.gpu.vram_total) {
+      meter('mGpu', s.gpu.util + '%', s.gpu.util > 90);
+      meter('mVram', (s.gpu.vram_used / 1024).toFixed(1) + ' of ' + (s.gpu.vram_total / 1024).toFixed(0) + ' GB', s.gpu.vram_used / s.gpu.vram_total > .92);
+      $('mGpu').title = `${s.gpu.name}. Brain: ${s.model}. Hearing: Whisper on ${s.stt}.`;
+    }
+    $('mBat').hidden = s.battery == null;
+    if (s.battery != null) meter('mBat', s.battery + '%' + (s.plugged ? ' ⚡' : ''), s.battery < 20 && !s.plugged);
+  } catch {}
+}
+setInterval(poll, 3000); poll();
+setInterval(() => {
+  $('clock').textContent = new Date().toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  document.querySelectorAll('[data-at]').forEach((t) => { t.textContent = left(+t.dataset.at); });
+}, 1000);
+
+// -- the map: his face is an island that rises with your voice, and behind the window there's more land. map.glsl draws both, and the phone's screen
+const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
+let paint = {};
+function land(canvas, isle) {
+  const g = canvas.getContext('webgl');
+  if (!g) return () => {}; // his state is written below it as well
+  const p = g.createProgram(), at = {};
+  for (const [kind, text] of [[g.VERTEX_SHADER, 'attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }'],
+    [g.FRAGMENT_SHADER, 'precision highp float;\n' + $('map').textContent + '\nvoid main() { gl_FragColor = draw(vec2(gl_FragCoord.x, size.y - gl_FragCoord.y)); }']]) {
+    const s = g.createShader(kind);
+    g.shaderSource(s, text); g.compileShader(s); g.attachShader(p, s);
+  }
+  g.linkProgram(p); g.useProgram(p);
+  g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
+  g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+  g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
+  return (now) => {
+    const w = Math.round(canvas.clientWidth * devicePixelRatio), h = Math.round(canvas.clientHeight * devicePixelRatio);
+    if (!w || !h) return;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    g.viewport(0, 0, w, h);
+    for (const [k, v] of Object.entries({ unit: devicePixelRatio, rise: 1, isle, voice: 0, turn: 0, sink: 0, time: 3, ...now, ...paint, size: [w, h] })) {
+      at[k] ??= g.getUniformLocation(p, k);
+      if (v.length) g[`uniform${v.length}f`](at[k], ...v); else g.uniform1f(at[k], v);
+    }
+    g.drawArrays(g.TRIANGLES, 0, 3);
+  };
+}
+const face = land($('core'), 1), ground = land($('ground'), 0);
+function wear(id) {
+  if (id) root.dataset.look = localStorage.look = id; else { delete root.dataset.look; localStorage.removeItem('look'); }
+  const css = getComputedStyle(root);
+  for (const k of ['deep', 'mid', 'high', 'ink', 'glow']) paint[k] = css.getPropertyValue('--' + k).trim().match(/\w\w/g).map((x) => parseInt(x, 16) / 255);
+  for (const b of $('looks').children) b.setAttribute('aria-checked', b.value === (id || ''));
+  ground({ sink: .4 });
+}
+for (const l of [{ id: '', name: 'Slate' }, ...@looks@]) {
+  const b = document.createElement('button');
+  b.value = l.id; b.setAttribute('role', 'radio');
+  b.append(document.createElement('i'), l.name);
+  for (const k of ['deep', 'mid', 'high', 'ink']) b.style.setProperty('--' + k, l[k] || { deep: '#0a1118', mid: '#15384a', high: '#4fb4d3', ink: '#9fd8ea' }[k]);
+  b.onclick = () => wear(l.id);
+  $('looks').append(b);
+}
+wear(localStorage.look);
+addEventListener('resize', () => ground({ sink: .4 }));
+let vol = 0, turn = 0, sink = 0, n = 0, t = 3, was = 0;
+function frame(ms) {
+  requestAnimationFrame(frame);
+  if (n++ % (state === 'idle' ? 3 : 1)) return; // calm when nothing happens: that's most of the day
+  t += Math.min(.1, (ms - was) / 1000 || 0) * !calm.matches; was = ms;
+  vol += (level - vol) * .3; level *= .88;
+  turn += ((state === 'thinking') - turn) * .1;
+  sink += ((state === 'error') - sink) * .1;
+  $('core').classList.toggle('off', state === 'offline' || state === 'booting' || !!data && !data.settings.mic && state === 'idle');
+  face({ time: t, turn, sink, voice: state === 'speaking' ? .3 + .35 * Math.abs(Math.sin(t * 4) * Math.sin(t * 2.3)) : Math.min(1, vol) });
+}
+frame(0); connect(); refresh();
+</script>
+</body>
+</html>

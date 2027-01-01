@@ -1,0 +1,269 @@
+# Practice set: 240 less obvious wordings, written without looking at the code.
+#   context | what was said | what should happen
+# (same format as requests.txt, unseen.txt and final.txt; "//" separates equally right answers)
+
+[apps]
+- | um can you get calendar up | open_app .*calendar
+- | i wanna use the snipping thing | open_app .*snip
+- | bring up my photos app | open_app .*(photos|pictures)
+- | get me to the microsoft store | open_app .*store
+- | open device manager | open_app .*device manager
+- | uh start the voice recorder | open_app .*(recorder|sound)
+- | pull up obs | open_app .*obs
+- | fire up postman | open_app .*postman
+- | launch git bash | open_app .*(git|bash)
+- | open sticky notes | open_app .*sticky
+- | can you pop open the weather app | open_app .*weather
+- | open the mail app | open_app .*mail
+- | open windows security | open_app .*security
+- | launch whatsapp desktop | open_app .*whatsapp
+- | take me to windows settings | open_app .*settings
+- | i'm finished with excel shut it | control_window .*close.*excel
+- | kill the teams window | control_window .*close.*teams
+- | uh dismiss this window | control_window .*close
+- | exit powerpoint | control_window .*close.*powerpoint
+- | switch across to discord | control_window .*switch.*discord
+- | take me to the zoom window | control_window .*switch.*zoom
+- | make chrome full screen size | control_window .*(maximize|full_screen)
+- | shrink this window down | control_window .*minimize
+- | send everything to the taskbar | control_window .*(show_desktop|minimize)
+- | cycle to the other window | control_window .*(next_window|keys.*alt.*tab)
+- | put discord on the right half | snap .*discord.*right
+- | tile chrome left and vlc right | snap .*chrome.*left
+- | snap this one to the left | snap .*left
+- | open chrome then spotify then discord | open_app .*chrome // steps .*chrome
+- | alt f4 | control_window .*(close|keys.*alt.*f4)
+
+[browser]
+- | open one more tab | control_window .*new_tab
+- | shut this tab | control_window .*close_tab
+- | bring back the tab i just closed | control_window .*reopen_tab
+- | go to the tab on the right | control_window .*next_tab
+- | jump to the tab before this | control_window .*previous_tab
+- | start a private browsing window | control_window .*private_window
+- | hit refresh | control_window .*refresh
+- | make the page bigger | control_window .*zoom_in
+- | make the text smaller on this page | control_window .*zoom_out
+- | bookmark this | control_window .*(bookmark|keys.*ctrl d)
+- | press control f | control_window .*keys.*(ctrl|control) f
+- | open the downloads page in chrome | control_window .*keys.*ctrl j // open_app .*downloads // open_folder .*downloads
+- | go to the address bar | control_window .*keys.*(ctrl l|f6|alt d)
+- | open nptel.ac.in | open_app .*nptel // steps .*nptel
+- | take me to the swiggy site | open_app .*swiggy // steps .*swiggy
+- | google what is a linked list | show_search .*linked list // search_web .*linked list // read_web .*linked list // steps .*linked list
+- | search for second hand bikes on olx | steps .*olx.*bikes // open_app .*olx // show_search .*olx
+- | open amazon and look for a pen drive | steps .*amazon.*pen drive
+- | uh search flipkart for earbuds | steps .*flipkart.*earbuds // open_app .*flipkart // show_search .*flipkart
+- | open reddit | open_app .*reddit // steps .*reddit
+- | open the moodle site | open_app .*moodle // steps .*moodle
+- | search for how to make chai | show_search .*chai // search_web .*chai // read_web .*chai // steps .*chai
+- | search youtube for python tutorials | steps .*python // play_youtube .*python // show_search .*python // open_app .*youtube
+- | find me the irctc train status page | steps .*irctc // show_search .*irctc // open_app .*irctc
+- | open google maps in the browser | open_app .*maps // steps .*maps
+- | open my whatsapp web | open_app .*whatsapp // steps .*whatsapp
+- | open chatgpt | open_app .*chatgpt // steps .*chatgpt
+- | go back a page | control_window .*back // control_screen .*back // steps .*back
+- | go forward | control_window .*forward // control_screen .*forward // steps .*forward
+- | open drive.google.com | open_app .*drive // steps .*drive
+
+[media]
+- | stop the music for a sec | media .*pause
+- | carry on playing | media .*play
+- | skip | media .*next
+- | play the last one again | media .*previous
+- | lower the sound | media .*volume_down // set_level .*volume
+- | uh bit more volume | media .*volume_up // set_level .*volume
+- | shh mute | media .*mute
+- | put on some arijit singh | play_youtube .*arijit // stores .*arijit // steps .*arijit
+- | play kal ho naa ho on spotify | stores .*spotify.*kal ho // play_youtube .*kal ho
+- | play lofi beats for studying | play_youtube .*lo-?fi // steps .*lo-?fi // stores .*lo-?fi
+- | play naatu naatu | play_youtube .*naatu // stores .*naatu // steps .*naatu
+- | who is singing this | now_playing
+- | play something relaxing | play_youtube .*relax // steps .*relax // stores .*relax // media .*play // say:(which|what)
+- | play the latest video from carryminati | play_youtube .*carry // steps .*carry
+- | i want to hear some a r rahman | play_youtube .*rahman // stores .*rahman // steps .*rahman
+youtube | jump ahead a minute | steps .*(forward|skip|ahead).*(60|minute|1)
+youtube | go back ten seconds | steps .*(rewind|back).*(10|ten)
+youtube | maximise the player | steps .*full ?screen // control_window .*(full_screen|maximize)
+youtube | close the subtitles | steps .*(subtitles|captions)
+youtube | change speed to 1.25 | steps .*speed
+youtube | open the fifth video | steps .*(fifth|5th)
+youtube | go to the next one | steps .*next // media .*next
+youtube | stop the video | steps .*(pause|stop the video) // media .*pause
+youtube | search for gate previous year solutions | steps .*gate
+netflix | start the next episode | steps .*next episode
+netflix | skip the opening credits | steps .*skip
+netflix | watch Sacred Games | steps .*sacred games
+netflix | turn the subtitles off | steps .*subtitles
+hotstar | play Special Ops season 1 | steps .*special ops
+hotstar | go to the sports tab | steps .*sports // control_screen .*sports // control_window .*sports
+
+[settings]
+- | volume at 60 | set_level .*volume.*60
+- | set sound to twenty percent | set_level .*volume.*20
+- | max volume | set_level .*volume.*100 // media .*volume_up
+- | half volume | set_level .*volume.*50
+- | brightness down to 20 | set_level .*brightness.*20
+- | brighter please | set_level .*brightness
+- | the screen is hurting my eyes | set_level .*brightness.*- // dark_mode .*(on|dark|True)
+- | turn the brightness all the way up | set_level .*brightness.*(100|max)
+- | night mode on | dark_mode .*(on|dark|True)
+- | go back to the light theme | dark_mode .*(off|light|False)
+- | kill the wifi | radio wifi False // say:wi-?fi
+- | bluetooth on | radio bluetooth True
+- | lock it before i leave | lock_pc
+- | put the screen off | screen_off
+- | don't let the laptop sleep | awake
+- | how's the battery | battery // system_status
+- | is there enough space left on my laptop | storage
+- | which network am i on | network
+- | sleep the laptop | power .*sleep
+- | clean the recycle bin | recycle
+
+[timers]
+- | timer 12 minutes | timer .*12
+- | ping me after 5 minutes | timer .*5 // remind .*
+- | countdown 90 seconds | timer .*(1\.5|90)
+- | set a timer for one and a quarter hours | timer .*75
+- | time my tea for four minutes | timer .*4
+- | remind me at 3:30 pm to call rahul | remind .*15:30.*rahul // remind .*rahul.*15:30
+- | remind me tonight at 10 to switch off the geyser | remind .*22:00.*geyser // remind .*geyser.*22:00
+- | alarm at quarter to six in the morning | remind .*05:45
+- | wake me up half past six | remind .*06:30
+- | set an alarm for 11 pm | remind .*23:00
+- | remind me on monday to return the library book | remind .*library
+- | remind me after an hour to stretch | remind .*stretch
+- | what alarms have i set | reminders
+- | remove the alarm for 6 am | remind.*(delete|remove|cancel).*(06:00|6) // reminders
+- | clear the timer | timer .*(cancel|minutes=0)
+- | how long is left | timer .*left // say:timer
+- | begin the stopwatch | stopwatch .*start
+- | pause the stopwatch | stopwatch .*(stop|pause)
+- | 25 minutes focus then a 5 minute break | pomodoro // timer .*25
+- | remind me to drink water every 2 hours | remind .*water
+
+[lists and notes]
+- | add atta and dal to the shopping list | lists .*atta.*dal
+- | put curd on the grocery list | lists .*curd
+- | i need to buy chargers add it to the list | lists .*charger
+- | what all is on the grocery list | lists .*(grocery|shopping)
+- | strike off curd from the list | lists .*curd
+- | add revise unit 2 to my todo | lists .*unit 2
+- | whats pending on my to do | lists .*to.?do
+- | wipe my shopping list | lists .*(clear|empty).*shopping // lists .*shopping.*clear
+- | tick off the chemistry journal in my to do | lists .*chemistry journal
+- | note the locker number is 214 | notes .*214
+- | write this down, project submission is 15th january | notes .*(15|january)
+- | save a note called ideas saying build a weather app | notes .*(ideas|weather app)
+- | what did i note yesterday | notes
+- | delete all my notes | notes .*(clear|delete|empty|remove)
+- | put haircut on my to do list | lists .*haircut
+
+[maths and dates]
+- | what's 12 percent of 2500 | say:300
+- | 65 plus 28 plus 19 | say:112
+- | 48 times 15 | say:720
+- | 900 divided by 36 | say:25
+- | three to the power of four | say:81
+- | one lakh minus 25000 | say:75,?000
+- | how many minutes in three and a half hours | say:210
+- | 8 kilometres in miles | say:4\.9|5
+- | 70 kg in pounds | say:154
+- | 25 degrees celsius to fahrenheit | say:77
+- | 6 feet in centimetres | say:182|183
+- | how many millilitres in 3 litres | say:3,?000|three thousand
+- | 33 out of 50 is what percent | say:66
+- | 20 percent off on 1500 what do i pay | say:1,?200
+- | split a bill of 1260 among 6 | say:210
+- | average of 12 18 and 30 | say:20
+- | how much is 20 pounds in rupees | say:rupee|₹|inr // currency
+- | what day is 2 October 2026 | say:friday
+- | what day will 4 July 2027 be | say:sunday
+- | how many days till 26 January | say:\d+ day
+
+[weather news facts]
+- | whats the temperature outside | get_weather
+- | will it be sunny in bangalore this weekend | get_weather .*(bangalore|bengaluru)
+- | is it humid in chennai | get_weather .*chennai
+- | forecast for kolkata | get_weather .*kolkata
+- | any news on the budget | search_web .*budget // news
+- | what's trending in india today | search_web .*(trend|india) // news
+- | who won the football match last night | search_web .*football
+- | what's the dollar rate today | search_web .*(dollar|usd|rupee) // currency
+- | who invented the light bulb | say:edison
+- | how tall is mount everest | say:8,?8 // search_web .*everest
+- | what is the population of india | say:1\.4|140 // search_web .*population
+- | how far is the moon | say:3[89]\d // search_web .*moon
+- | distance from pune to goa | directions .*goa // search_web .*goa // show_search .*goa // say:\d
+- | what does nostalgia mean | say:. // search_web .*nostalgia
+- | show me the route to the airport | directions .*airport // show_search .*airport
+
+[files]
+- | open my assignment folder | open_file .*assignment // open_folder .*assignment // open_app .*assignment // find_file .*assignment
+- | find my syllabus pdf | open_file .*syllabus // find_file .*syllabus // read_file .*syllabus // steps .*syllabus
+- | open the file called lab report | open_file .*lab report // find_file .*lab report
+- | what did i download last | open_latest
+- | take me to my pictures | control_window .*switch.*pictures // open_folder .*pictures // open_app .*pictures
+- | make a new folder on desktop called travel | new_folder .*travel
+- | create folder college docs in downloads | new_folder .*college docs
+- | read the file named placement notes | read_file .*placement // open_file .*placement
+- | open the screenshots folder | show_screenshots // open_folder .*screenshots // open_app .*screenshots
+- | get me a photo of a peacock | download .*peacock
+- | download an image of the taj mahal | download .*taj
+- | where is my cv | open_file .*(cv|resume) // find_file .*(cv|resume)
+- | open the c drive | open_folder .*(c|drive) // open_app .*(c:|drive|explorer)
+- | open the thing i downloaded just now | open_latest
+- | find all pdfs about thermodynamics | find_file .*thermodynamics // open_file .*thermodynamics // steps .*thermodynamics
+
+[text jobs]
+- | make this paragraph shorter | text_job .*(summari[sz]e|short|rewrite).*selected
+- | translate this into gujarati | text_job translate (this|selected|copied) [Gg]ujarati
+- | what's this word mean, the highlighted one | text_job explain selected
+- | read it out loud | text_job read (this|selected)
+- | rewrite the selected text in simple english | text_job .*(rewrite|simpl|fix|rephrase|explain).*selected
+- | check the grammar of what i copied | text_job fix (copied|selected)
+- | give me the gist of the selected stuff | text_job summari[sz]e selected
+- | say what i copied | text_job read copied
+- | translate the clipboard to tamil | text_job translate (copied|selected) Tamil
+- | explain this code i selected | text_job explain selected
+
+[games and stores]
+- | is portal 2 on steam | stores .*steam.*portal
+- | look for valorant | stores .*valorant // open_app .*valorant
+- | open my games on steam | stores .*(steam|library)
+- | launch the epic store | open_app .*epic // stores .*epic
+- | search the epic games store for fortnite | stores .*epic.*fortnite
+- | run among us | open_app .*among us // stores .*among
+- | can you learn chrome dino | learn_game
+- | play that game you practiced | learn_game
+- | what games are on my pc | stores .*games
+- | search steam for stardew valley | stores .*steam.*stardew
+
+[phone]
+- | where is my phone ring it | phone .*(ring|find)
+- | is my mobile fully charged | phone .*(battery|status)
+- | open telegram on mobile | phone .*telegram
+- | switch on my phone's torch | phone .*(torch|flash)
+- | snap a selfie on my phone | phone .*(photo|camera|selfie|picture)
+- | open chrome on my android | phone .*chrome
+- | alarm for 8 am on my mobile | phone .*(8|alarm)
+- | turn the phone to silent | phone .*(silent|mute|volume|ring)
+- | open gpay on my mobile | phone .*(pay|gpay)
+- | show what's on my phone screen | phone .*(view|show|screen)
+
+[chat]
+- | hold on i need to check my timetable | none
+- | priya said she'd bring the notes tomorrow | none
+- | the song in this movie is so good | none
+- | i think the battery in my phone is dying | none
+- | can you believe the match got cancelled | none
+- | uh yeah i'll send the file later | none
+- | my laptop was acting weird yesterday | none
+- | rahul asked me to open the group chat | none
+- | so the timer on the oven is broken | none
+- | ha that's hilarious | none
+- | dad wants to watch the news at nine | none
+- | okay let me think what to cook | none
+- | sam is searching for a good flat in pune | none
+- | ugh i hate mondays | none
+- | the screen at the cinema was huge | none

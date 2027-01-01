@@ -1,0 +1,235 @@
+# Unseen test set: requests written without looking at the code.
+#   context | what was said | what should happen
+# (same format as requests.txt)
+
+[apps]
+- | open Telegram | open_app .*telegram
+- | start the terminal | open_app .*(terminal|cmd|powershell)
+- | um open Excel | open_app .*excel
+- | open PowerPoint please | open_app .*powerpoint
+- | launch Zoom | open_app .*zoom
+- | can you start Microsoft Edge | open_app .*edge
+- | open the snipping tool | open_app .*snip
+- | run Notepad for me | open_app .*notepad // control_window .*switch.*notepad
+- | open Spotify and VLC | open_app .*spotify // steps .*spotify
+- | close Chrome please | control_window .*close.*chrome
+- | shut the VLC window | control_window .*close.*vlc
+- | kill Spotify | control_window .*close.*spotify
+- | go to Notepad | open_app .*Notepad // control_window .*switch.*notepad
+- | minimise Spotify | control_window .*minimize
+- | uh put VLC on the right side | snap .*vlc.*right
+- | split the screen with Notepad on the left | snap .*notepad.*left
+- | clear my desktop | control_window .*show_desktop
+- | close everything | control_window .*close.*everything
+
+[browser]
+- | open a fresh tab | control_window .*new_tab
+- | close the current tab | control_window .*close_tab
+- | switch to the next tab | control_window .*next_tab
+- | reload this page | control_window .*refresh
+- | zoom out | control_window .*zoom_out
+- | open a private window | control_window .*private_window
+- | open stackoverflow.com | open_app .*stackoverflow // steps .*stackoverflow
+- | search for best biryani in Pune | show_search .*biryani // search_web .*biryani // steps .*biryani
+- | look up the IRCTC website | open_app .*irctc // steps .*irctc // show_search .*irctc
+- | open Flipkart and search for running shoes | steps .*flipkart.*running shoes
+- | open my inbox | open_app .*inbox // open_app .*(gmail|mail|outlook) // show .*mail
+
+[media]
+- | resume the music | media .*play
+- | play the next track | media .*next
+- | go to the previous song | media .*previous
+- | turn it down a bit | media .*volume_down // set_level .*volume
+- | volume to 25 | set_level .*volume.*25
+- | set the volume at seventy percent | set_level .*volume.*70
+- | silence the laptop | media .*[= ]mute
+- | play Tum Hi Ho on Spotify | stores .*spotify.*tum hi ho // play_youtube .*tum hi ho
+- | play Blinding Lights by The Weeknd | play_youtube .*blinding // stores .*blinding // steps .*blinding
+- | play the latest Veritasium video | play_youtube .*veritasium // steps .*veritasium
+- | what song is this | now_playing
+- | search for Cyberpunk on Steam | stores .*steam.*cyberpunk
+- | show my Epic Games library | stores .*(epic|library)
+
+[video]
+youtube | go full screen | steps .*full screen
+youtube | resume | steps .*(play|resume) // media .*play
+youtube | skip forward 10 seconds | steps .*forward 10
+youtube | go back 15 seconds | steps .*(rewind|back).*15
+youtube | play the third video | steps .*third
+youtube | turn the captions off | steps .*(captions|subtitles)
+youtube | set the speed to 2x | steps .*speed
+youtube | open the fourth result | steps .*(fourth|4th)
+youtube | search for Pune street food | steps .*pune street food
+youtube | subscribe to this channel | control_screen .*subscribe // steps .*subscribe // say:(subscribe|shall)
+youtube | scroll down | scroll .*down
+netflix | next episode please | steps .*next episode
+netflix | play Stranger Things season 4 episode 3 | steps .*stranger things season 4 episode 3
+netflix | skip recap | steps .*skip
+netflix | pause | steps .*pause // media .*pause
+hotstar | play Panchayat season 2 | steps .*panchayat
+hotstar | go to the movies section | steps .*movies // control_screen .*movies
+- | open Netflix and play Wednesday | steps .*netflix.*wednesday
+
+[screen]
+- | scroll down a bit | scroll .*down
+- | scroll back up | scroll .*up
+- | jump to the very top | scroll .*top
+- | click on Sign in | control_screen .*sign in
+- | press escape | control_window .*keys.*esc // control_screen .*esc
+- | cut that | control_window .*keys.*ctrl x
+- | paste | control_window .*keys.*ctrl v
+- | redo | control_window .*keys.*(ctrl y|ctrl shift z)
+- | type good evening everyone | control_screen .*good evening everyone
+- | what am I looking at | look_at_screen
+- | grab a screenshot | screenshot
+- | start recording the screen | record_screen
+
+[system]
+- | increase brightness to 80 | set_level .*brightness.*80
+- | lower the brightness | set_level .*brightness.*-
+- | lock the screen | lock_pc
+- | reboot the laptop | power .*restart
+- | power off the computer | power .*shutdown
+- | what's my battery percentage | battery // system_status
+- | how's my CPU usage | system_status // using
+- | how much disk space do I have | storage
+- | enable dark theme | dark_mode .*(on|dark|True)
+- | turn bluetooth off | radio bluetooth False
+- | switch on wifi | radio wifi True
+- | am I online | network
+
+[time]
+- | what's the time in Tokyo | say:tokyo
+- | what day is 1 January 2027 | say:friday
+- | how many days until 1 January | say:\d+ day|today
+- | what day is 25 December | say:25 December \d+ is a \w+day
+- | what day was 15 August 1947 | say:friday
+- | set a timer for 7 minutes | timer .*7
+- | timer for two hours | timer .*120
+- | 45 second timer | timer .*(0\.75|45)
+- | set a countdown for 15 minutes | timer .*15
+- | remind me at 8 pm to take medicine | remind .*20:00.*medicine // remind .*medicine.*20:00
+- | remind me tomorrow morning at 7:30 to water the plants | remind .*07:30.*plants // remind .*plants.*07:30
+- | remind me in half an hour to drink water | remind .*water
+- | set an alarm for 5:45 am | remind .*05:45
+- | wake me at 6 | remind .*06:00
+- | show my reminders | reminders
+- | cancel my reminder about the dentist | remind.*(delete|remove|cancel).*dentist
+- | reset the stopwatch | stopwatch
+- | how many days until Christmas | say:\d+ day|today|tomorrow
+
+[maths]
+- | what is thirty eight plus forty seven plus 59 | say:144
+- | what's 17 times 23 | say:391
+- | what is 15 percent of 640 | say:96
+- | 2700 divided by 9 | say:300
+- | square root of 169 | say:13
+- | what is 9 cubed | say:729
+- | 1000 minus 357 | say:643
+- | I got 36 out of 40, what's that in percent | say:90
+- | convert 5 kilometres to miles | say:3\.1
+- | how many centimetres is 72 inches | say:182|183
+- | what is 30 celsius in fahrenheit | say:86
+- | how many ounces in a pound | say:16|sixteen
+- | what's 20 percent of 850 | say:170
+- | 1.5 plus 2.75 | say:4\.25
+- | share 1200 equally among 8 people | say:150 // everyday .*1200 divided by 8
+- | what is 8 squared plus 6 squared | say:100
+
+[lists and notes]
+- | put bananas on my shopping list | lists .*bananas
+- | add call the plumber to my to-do list | lists .*plumber
+- | show me my shopping list | lists .*shopping
+- | take bread off the shopping list | lists .*bread
+- | delete everything on my to do list | lists .*(clear|empty).*to.?do // lists .*to.?do.*(clear|empty)
+- | note that the parcel arrives on Saturday | notes .*saturday
+- | make a note, buy a birthday gift for Priya | notes .*(gift|birthday)
+- | what notes do I have | notes
+- | translate the selected text to Gujarati | text_job translate selected Gujarati
+- | read out what's in the clipboard | text_job read copied
+
+[files]
+- | open my CV | open_file .*(cv|resume)
+- | open the most recent download | open_latest
+- | open the pictures folder | open_app .*pictures // open_folder .*pictures
+- | make a new folder named Projects on the desktop | new_folder .*projects
+- | read the pdf named operating systems syllabus | read_file .*operating systems // open_file .*operating systems
+
+[web]
+- | what's the weather in Delhi | get_weather .*delhi
+- | is it going to be hot today | get_weather
+- | tell me the latest news on the Indian cricket team | search_web .*cricket
+- | how much is gold per gram today | search_web .*gold
+- | who is the CEO of Google | search_web .*(google|ceo) // read_web .*(google|ceo) // say:pichai
+- | directions to Red Fort | directions .*red fort // show_search .*red fort
+- | read the wikipedia article on Mahatma Gandhi | read_web .*gandhi
+- | what does serendipity mean | say:. // search_web .*serendipity
+- | what's the headline news | search_web .*(news|headlines) // news
+
+[chat]
+- | what's the capital of Japan | say:tokyo
+- | who painted the Mona Lisa | say:(leonardo|vinci)
+- | what is the chemical symbol for gold | say:\bau\b
+- | which is the largest planet | say:jupiter
+- | tell me something interesting | say:.
+- | what's your name | say:atlas
+- | are you there | say:.
+- | translate thank you to Spanish | say:gracias
+- | who invented the telephone | say:bell
+- | how many players are there in a cricket team | say:11|eleven
+- | good evening | say:. // briefing
+- | how's it going | say:.
+- | Priya, can you pass me the salt | none
+- | hmm let me think about this for a second | none
+- | so basically the function returns a list | none
+- | welcome back to the channel guys, today we are going to | none
+- | don't forget to like and subscribe | none
+- | Rahul said the train is delayed | none
+- | I think I left my charger in the car | none
+- | uh what was I going to say | none
+- | Alex, are you coming for dinner tonight | none
+- | that's a really good point actually | none
+- | the weather has been so strange this month | none
+- | okay so first we need to preheat the oven | none
+- | mom is calling me, one second | none
+- | I wonder if Sam finished the report | none
+- | what a goal, unbelievable | none
+- | in today's episode we look at the history of Rome | none
+- | no no no that's not what I meant | none
+- | wow | none
+- | you should really try the biryani there | none
+- | nice one | none
+- | I'm so tired today | none
+- | and then you add two cups of flour | none
+- | he opened the app and nothing happened | none
+- | she said to close the window because it's cold | none
+- | the kids love to play cricket in the evening | none
+
+[memory]
+- | remember I have a dentist appointment next Monday | remember .*dentist
+- | my allergy is peanuts, remember that | remember .*peanut
+- | when I say gaming mode, open Steam | teach .*gaming mode
+- | forget my favourite colour | forget .*(colour|color)
+
+[whatsapp]
+- | text Alex I'll call you later | whatsapp .*alex.*(call|later)
+- | WhatsApp Priya good night | whatsapp .*priya.*good night
+- | open Rahul's chat | whatsapp .*open.*rahul
+- | do I have any unread messages | whatsapp .*unread
+- | send the last screenshot to Alex | whatsapp .*alex.*screenshot
+- | video call Sam on WhatsApp | whatsapp .*call.*sam
+
+[phone]
+- | find my phone | phone .*(ring|find)
+- | how much charge is left on my phone | phone .*(battery|status)
+- | open Instagram on my phone | phone .*instagram
+- | turn off the torch on my phone | phone .*(torch|flash)
+- | set a 6 am alarm on my phone | phone .*(6|alarm)
+
+[himself]
+- | go to sleep | command mute // command stop // command quit
+- | be silent | command stop // command mute
+- | exit | command quit
+- | quit ATLAS | command quit
+- | wake up ATLAS | command unmute
+- | hide yourself | command hide

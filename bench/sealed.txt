@@ -1,0 +1,180 @@
+# Sealed exam: 150 requests written without looking at the code.
+#   context | what was said | what should happen
+# (same format as requests.txt, unseen.txt and final.txt; "//" separates equally right answers)
+# say:<pattern> counts only when no action was taken; "everyday command=" is the general tool.
+
+[apps]
+- | open Calendar | open_app .*calendar
+- | um open Skype | open_app .*skype
+- | start Figma for me | open_app .*figma
+- | open the Microsoft Store | open_app .*store
+- | launch Postman | open_app .*postman
+- | can you open OBS | open_app .*obs
+- | open the Photos app | open_app .*photos
+- | uh open Adobe Acrobat | open_app .*acrobat
+- | open Excel and Word together | open_app .*(excel|word) // steps .*(excel|word)
+- | close Telegram | control_window .*close.*telegram
+- | quit Brave | control_window .*close.*brave
+- | close the Teams window please | control_window .*close.*teams
+- | switch to Discord | control_window .*switch.*discord
+- | minimise Zoom | control_window .*minimize
+- | maximise Notepad | control_window .*maximize
+- | snap Chrome to the right side | snap .*chrome.*right
+- | put VS Code on the left half | snap .*(code|visual).*left
+- | go to the previous window | control_window .*(previous_window|next_window|keys.*alt|switch)
+
+[browser]
+- | go back to the previous page | control_window .*back // control_screen .*back // steps .*back
+- | go forward a page | control_window .*forward // control_screen .*forward // steps .*forward
+- | hard refresh this page | control_window .*(refresh|keys.*(ctrl shift r|ctrl f5|f5))
+- | open reddit.com | open_app .*reddit // steps .*reddit
+- | search for second hand bikes on OLX | steps .*olx.*bikes // open_app .*olx // show_search .*(olx|bikes)
+- | google who is Neeraj Chopra | show_search .*neeraj // search_web .*neeraj // read_web .*neeraj // steps .*neeraj
+- | open the Instagram website | open_app .*instagram // steps .*instagram
+- | uh open Coursera | open_app .*coursera // steps .*coursera
+- | open Canva in Chrome | open_app .*canva // steps .*canva
+- | look for the Pune metro map | show_search .*metro // search_web .*metro // steps .*metro
+- | open BookMyShow and look for Dune | steps .*bookmyshow.*dune
+- | jump to the tab on the left | control_window .*previous_tab
+- | open duckduckgo.com | open_app .*duckduckgo // steps .*duckduckgo
+- | press F11 | control_window .*keys.*f11 // control_screen .*f11
+- | select the address bar | control_window .*keys.*(ctrl l|f6|alt d) // control_screen .*address
+
+[media]
+- | start the music again | media .*play
+- | play the one after this | media .*next
+- | lower the volume | media .*volume_down // set_level .*volume
+- | make it quieter | media .*volume_down // set_level .*volume
+- | play Kal Ho Naa Ho on Spotify | stores .*spotify.*kal ho
+- | play Tera Ban Jaunga | play_youtube .*tera ban // stores .*tera ban // steps .*tera ban // say:(which|what)
+- | play the latest video by Technical Guruji | play_youtube .*guruji // steps .*guruji
+- | tell me the name of this track | now_playing
+youtube | play the fifth video | steps .*(fifth|5th)
+youtube | jump back 5 seconds | steps .*(rewind|back).*5
+youtube | turn off autoplay | steps .*autoplay
+youtube | loop this video | steps .*loop // control_screen .*loop
+netflix | play Squid Game season 1 episode 4 | steps .*squid game season 1 episode 4
+hotstar | play Special Ops | steps .*special ops
+netflix | go back to the home page | steps .*(home|back) // control_screen .*(home|back)
+
+[system]
+- | set the volume to 60 | set_level .*volume.*60
+- | bump the volume to 80 | set_level .*volume.*80
+- | brightness to 70 | set_level .*brightness.*70
+- | it's too dark in here, brighten the screen | set_level .*brightness
+- | reduce the brightness a little | set_level .*brightness.*-
+- | is the charger connected | battery // system_status
+- | disable the wifi | radio wifi False // say:wi-?fi
+- | turn off dark mode | dark_mode .*(off|light|False)
+- | which programs are eating my RAM | using // system_status
+- | how much space is on my D drive | storage
+
+[time]
+- | set a timer for 12 minutes | timer .*12
+- | um remind me in 45 minutes to call Priya | remind .*priya
+- | remind me at 7:30 pm to go for a walk | remind .*19:30
+- | set an alarm for 4:15 am | remind .*04:15
+- | wake me up at 5:30 | remind .*05:30
+- | remind me tomorrow at 11 am about the call with Rahul | remind .*(rahul|call)
+- | cancel my alarm for 6 | remind.*(delete|remove|cancel).*(06:00|6)
+- | how long is left on my timer | timer .*left // say:timer
+- | begin a 50 minute study timer | timer .*50 // pomodoro
+- | remind me on Monday at 10 am to renew the library book | remind .*library
+- | do I have any alarms set | reminders
+- | timer 5 minutes | timer .*5
+
+[lists and notes]
+- | put curd on the grocery list | lists .*curd // everyday command=.*curd
+- | add paneer and capsicum to my shopping list | lists .*paneer.*capsicum // everyday command=.*paneer
+- | is there anything on my todo list | lists .*to.?do // everyday command=.*to.?do
+- | take sugar off my grocery list | lists .*sugar // everyday command=.*sugar
+- | add revise chapter five to my to do list | lists .*chapter (five|5) // everyday command=.*chapter (five|5)
+- | empty my grocery list | lists .*(clear|empty).*(grocery|shopping) // lists .*(grocery|shopping).*(clear|empty) // everyday command=.*(grocery|shopping)
+- | note down that Sam's number ends with 42 | notes .*42 // everyday command=.*42
+- | save a note, library closes at 8 | notes .*library // everyday command=.*library
+- | did I note anything about the trip | notes // everyday command=.*notes
+- | what's pending on my to-do list | lists .*to.?do // everyday command=.*to.?do
+
+[maths]
+- | what is 63 plus 18 plus 92 | say:173 // everyday command=.*63
+- | 19 times 21 | say:399 // everyday command=.*19
+- | what is 12.5 percent of 800 | say:100 // everyday command=.*800
+- | 1764 divided by 42 | say:42 // everyday command=.*1764
+- | square root of 625 | say:25 // everyday command=.*625
+- | what is 7 cubed | say:343 // everyday command=.*7
+- | convert 8 kilometres to miles | say:4\.9|5 // everyday command=.*8
+- | what is 25 celsius in fahrenheit | say:77 // everyday command=.*25
+- | convert 75 US dollars to rupees | say:rupee|₹|inr // currency // everyday command=.*75
+- | I scored 18 out of 25, what percent is that | say:72 // everyday command=.*18
+- | how many minutes are in 3 hours | say:180 // everyday command=.*3
+- | what day is 14 April 2027 | say:wednesday // everyday command=.*14 april
+- | what day is 2 October 2027 | say:saturday // everyday command=.*2 october
+- | how many days until 31 December | say:\b\d+ days|\btoday\b|tomorrow // everyday command=.*31 december
+
+[web]
+- | will it be cold in Shimla tomorrow | get_weather .*shimla
+- | what's the weather in Kolkata | get_weather .*kolkata
+- | is it humid in Chennai | get_weather .*chennai
+- | any news on the Chandrayaan mission | search_web .*chandrayaan
+- | what's the dollar rate today | search_web .*(dollar|rupee|usd)
+- | who is the chief minister of Gujarat | search_web .*(chief minister|gujarat) // read_web .*(minister|gujarat) // say:(bhupendra|patel)
+- | who won the football world cup in 2022 | search_web .*world cup // say:argentina
+- | how tall is Mount Everest | search_web .*everest // say:8,?8|29,?0
+- | what's the population of India | search_web .*population // say:billion|1\.[34]|14\d|crore
+- | read the wikipedia page on Sardar Vallabhbhai Patel | read_web .*(sardar|patel)
+- | how do I reach Kothrud from Hadapsar | directions .*kothrud // show_search .*kothrud // search_web .*kothrud
+- | uh what does ubiquitous mean | say:. // search_web .*ubiquitous
+
+[files]
+- | open my assignments folder | open_folder .*assignments // open_app .*assignments // open_file .*assignments // find_file .*assignments
+- | open the file called lab manual | open_file .*lab manual // find_file .*lab manual
+- | open whatever I downloaded just now | open_latest
+- | make a new folder called Travel on the desktop | new_folder .*travel
+- | read the pdf called discrete maths notes | read_file .*discrete // open_file .*discrete
+- | find my marksheet | open_file .*marksheet // find_file .*marksheet // steps .*marksheet
+- | download an image of a peacock | download .*peacock
+- | create a folder named Hostel Forms in documents | new_folder .*hostel forms
+- | open my college folder | open_folder .*college // open_app .*college // find_file .*college
+- | open my offer letter | open_file .*offer letter // find_file .*offer letter
+
+[text jobs]
+- | explain the copied text | text_job explain (copied|selected)
+- | translate the selected text to Tamil | text_job translate selected Tamil
+- | summarise what I copied | text_job summari[sz]e (copied|selected)
+- | rewrite the selected text in simple English | text_job .*(rewrite|simple|fix|rephrase).*selected
+- | give me a one line summary of the selected text | text_job summari[sz]e selected // text_job .*(short|rewrite).*selected
+- | read the clipboard out loud | text_job read copied
+- | fix the typos in the copied text | text_job fix (copied|selected)
+- | um what does this selected sentence mean in Hindi | text_job translate selected Hindi // text_job explain selected
+
+[games]
+- | open Valorant | open_app .*valorant // stores .*valorant
+- | search for Stardew Valley on Steam | stores .*steam.*stardew
+- | find Fortnite on Epic | stores .*epic.*fortnite
+- | show my game library | stores .*(library|games)
+- | start Roblox | open_app .*roblox // stores .*roblox
+- | learn the game Snake | learn_game
+- | let's see you play that game now | learn_game
+- | is Celeste on Steam | stores .*celeste
+
+[phone]
+- | open Camera on my phone | phone .*camera
+- | lock my phone | phone .*lock
+- | switch off the wifi on my phone | phone .*wifi
+- | is my phone's battery low | phone .*(battery|status)
+- | open Chrome on the phone | phone .*chrome
+- | set an alarm on my phone for 8 pm | phone .*(20|8|alarm)
+- | put my phone on vibrate | phone .*(vibrate|silent|mute|volume|ring)
+- | open Gmail on my phone | phone .*(gmail|mail)
+
+[chat]
+- | Priya did you finish the assignment | none
+- | hold on let me check my bag | none
+- | my cousin said to turn the volume down at night | none
+- | I was reading about black holes last night | none
+- | the teacher said to submit the report by Friday | none
+- | haha that's so true | none
+- | Sam, bring your laptop tomorrow | none
+- | I think the match starts at seven | none
+- | ugh my phone is almost dead | none
+- | what was the name of that movie | none

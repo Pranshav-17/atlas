@@ -1,0 +1,228 @@
+# Fresh set: 200 sentences nobody prepared for, written without looking at the code.
+#   context | what was said | what should happen     (same format as requests.txt; "//" separates equally right answers)
+
+[apps]
+- | vs code | open_app .*(code|visual) // control_window .*switch.*(code|visual)
+- | excel please | open_app .*excel // control_window .*switch.*excel
+- | open the note pad fast | open_app .*note ?pad
+- | run powerpoint | open_app .*power ?point // control_window .*switch.*power ?point
+- | quit what's app | control_window .*close.*what'?s ?app
+- | spotify can go now | control_window .*close.*spotify
+- | other window | control_window .*(next_window|keys.*alt.*tab)
+- | arre yaar open the chrome no | open_app .*chrome // control_window .*switch.*chrome
+- | i have to type my essay so get word ready | open_app .*word // control_window .*switch.*word
+- | my friends are waiting in the voice channel, get me on discord | open_app .*discord // control_window .*switch.*discord
+- | my class starts in two minutes can you get zoom running | open_app .*zoom // control_window .*switch.*zoom
+- | can you run vlc for me i have a movie file | open_app .*vlc // control_window .*switch.*vlc
+- | did anyone text me on whatsapp | whatsapp .*(unread|open) // open_app .*whatsapp // control_window .*switch.*whatsapp
+- | there are too many windows i just want to see my wallpaper | control_window .*(show_desktop|minimize)
+- | i don't need paint anymore | control_window .*close.*paint
+- | please put this window away for now | control_window .*minimize
+- | make this one fill the whole screen | control_window .*(maximize|full_screen)
+- | i want word and chrome side by side | snap .*(word|chrome) // steps .*(word.*chrome|chrome.*word)
+- | can you keep vs code on the left half please | snap .*(code|visual).*left
+- | where did my whatsapp window go | control_window .*switch.*whatsapp // open_app .*whatsapp // whatsapp .*open
+- | open word >> actually close that | control_window action=close app=$ // control_window .*close.*(word|<it>)
+- | open spotify >> make it small i don't want to see it | control_window .*minimize
+- | my laptop is full of open programs just shut all of them | control_window .*close.*everything
+- | which app lets me draw something, open that one | open_app .*paint
+- | this program is hanged kill it yaar | control_window .*close // open_app .*task ?manager
+
+[browser]
+- | flipkart | open_app .*flipkart // steps .*flipkart
+- | take me to git hub | open_app .*git ?hub // steps .*git ?hub
+- | open stack overflow | open_app .*stack ?overflow // steps .*stack ?overflow
+- | done with this tab | control_window .*close_tab
+- | scroll little bit more | scroll .*(down|more)
+- | the tab next to this one | control_window .*(next_tab|previous_tab)
+- | keep this page and give me a fresh tab also | control_window .*new_tab
+- | oh no i closed that page by mistake | control_window .*(reopen_tab|keys.*ctrl.*shift.*t)
+- | the letters on this site are so small yaar | control_window .*zoom_in
+- | everything on this page is looking too big | control_window .*(zoom_out|zoom_reset|keys.*ctrl 0)
+- | this page is stuck, it's not loading fully | control_window .*(refresh|keys.*f5) // network
+- | i don't want this search to come in my history | control_window .*private_window
+- | this is the wrong page take me back | control_window .*back // control_screen .*back // steps .*back
+- | please save this page so i can find it later | control_window .*(bookmark|keys.*ctrl (d|s))
+- | can you look up what is normalisation in dbms | show_search .*normali[sz]ation // search_web .*normali[sz]ation // read_web .*normali[sz]ation // steps .*normali[sz]ation // say:(normali|redundan|table)
+- | how do i centre a div, show me on google | show_search .*div // search_web .*div // steps .*div
+- | i want to buy running shoes see what flipkart has | steps .*(flipkart.*shoes|shoes.*flipkart) // open_app .*flipkart // show_search .*shoes
+- | how much is a mechanical keyboard on amazon | steps .*(amazon.*keyboard|keyboard.*amazon) // open_app .*amazon // show_search .*keyboard // search_web .*keyboard
+- | check if there is any new mail in my gmail | open_app .*mail // steps .*mail // show .*mail // control_window .*switch.*mail
+- | please find the site of national scholarship portal | steps .*scholarship // open_app .*scholarship // show_search .*scholarship // search_web .*scholarship
+
+[media]
+- | full volume | set_level .*volume.*100 // media .*volume_up
+- | resume my song | media .*play
+- | play tum hi ho | play_youtube .*tum hi ho // stores .*tum hi ho // steps .*tum hi ho
+- | play some diljit on spotify | stores .*diljit // steps .*spotify.*diljit
+- | which song is this yaar | now_playing
+- | my ears are paining from this sound | media .*(volume_down|[= ]mute) // set_level .*volume
+- | i can hardly hear anything | media .*(volume_up|unmute) // set_level .*volume
+- | mummy is calling stop the sound quickly | media .*(pause|[= ]mute) // set_level .*volume.*\b0
+- | i don't like this song | media .*next // say:(skip|next|change)
+- | the song before this was better go back to it | media .*previous
+- | put some rain sounds i have to sleep | play_youtube .*rain // steps .*rain // stores .*rain
+- | there is no sound coming from the laptop | media .*(unmute|volume_up) // set_level .*volume // say:(mute|volume|speaker|headphone|bluetooth)
+- | i want to see stranger things on netflix | steps .*(netflix.*stranger things|stranger things.*netflix)
+youtube | i missed what he said | steps .*(rewind|back)
+youtube | this part is boring go two minutes ahead | steps .*(forward|skip|ahead).*(120|2|two)
+youtube | he's talking too slow | steps .*(speed|fast)
+youtube | i can't understand his accent put captions | steps .*(subtitles|captions)
+youtube | the video is too small | steps .*full ?screen // control_window .*(full_screen|maximize)
+youtube | wait wait stop it there | steps .*(pause|stop) // media .*pause
+youtube | third video | steps .*(third|3rd|video 3)
+youtube | ad again yaar get rid of it | steps .*skip // control_screen .*skip
+netflix | i've seen this episode already | steps .*next // media .*next // say:(next|skip|another|which)
+netflix | put on wednesday | steps .*wednesday
+hotstar | is any cricket match going on, play it | steps .*(cricket|match|live|sports) // control_screen .*(cricket|match|live|sports)
+hotstar | loki season 2 | steps .*loki.*(2|two)
+
+[settings]
+- | brightness 75 | set_level .*brightness.*75
+- | sound 35 percent | set_level .*volume.*35
+- | turn blue tooth off | radio bluetooth False
+- | how much charge is there | battery // system_status
+- | make everything black theme | dark_mode .*(on|dark|True)
+- | it's so dark i can't see the screen properly | set_level .*brightness // dark_mode .*(off|light|False)
+- | it's night and this light is too much for my eyes | set_level .*brightness.*- // dark_mode .*(on|dark|True)
+- | i want to connect my earbuds | radio bluetooth True // open_app .*(bluetooth|settings) // say:(bluetooth|pair)
+- | why is my net not working | network
+- | i am going to eat, make sure nobody uses my laptop | lock_pc
+- | laptop has become so slow yaar | using // system_status
+- | this download will take whole night please keep the system on | awake
+- | restart it the update is pending | power .*restart
+- | i have to install a game of 60 gb will it fit | storage
+- | can you switch off the computer i'm going to bed | power .*shut ?down
+
+[timers]
+- | 7 minutes timer | timer .*7
+- | half an hour timer for nap | timer .*30
+- | alarm quarter past seven | remind .*(07|19):15
+- | tell me when it's 4 o clock | remind .*(16|04):00
+- | what all did i ask you to remind me | reminders
+- | maggi takes two minutes tell me when it's done | timer .*2 // remind .*(maggi|2)
+- | give me forty five minutes to finish this paper | timer .*45 // remind .*(45|paper)
+- | i have put the clothes in washing machine, remind me after 40 minutes | remind .*(clothes|washing|machine|laundry) // timer .*40
+- | i have a train at 6 tomorrow morning don't let me oversleep | remind // say:(what time|when|wake)
+- | please get me up at five thirty tomorrow morning | remind .*05:30
+- | i always forget my medicine, tell me every night at 9 | remind .*21:00.*medicine // remind .*medicine.*21:00
+- | can you remind me about the viva on 5th january | remind .*viva
+- | remind me to call papa when it's 8 in the night | remind .*20:00.*(papa|dad|father) // remind .*(papa|dad|father).*20:00
+- | set a timer for 8 minutes >> no no leave it cancel that | timer .*(cancel|minutes=0|stop)
+- | set a timer for 5 minutes >> actually make it 10 | timer .*10
+- | how much more time for the maggi | timer .*left // say:timer // reminders
+- | i paid the mess bill already so remove that reminder | remind.*(delete|remove|cancel).*(mess|bill) // reminders
+- | time how long i take to solve this | stopwatch .*start
+- | okay finished, how much time did i take | stopwatch
+- | i want to study with small breaks in between | pomodoro // timer .*25
+
+[lists and notes]
+- | shampoo and toothpaste also add | lists .*shampoo.*toothpaste
+- | add 2 packets of maggi | lists .*maggi
+- | new to do, update linkedin profile | lists .*linkedin
+- | start my shopping list fresh | lists .*(clear|empty)
+- | there is no sugar left at home | lists .*sugar // say:(add|list)
+- | put milk and biscuits on my shopping list >> okay i got the biscuits | lists .*biscuits
+- | am i supposed to buy anything today | lists
+- | what work is left for me today | lists // reminders // briefing
+- | i finished the java assignment cut it from my to do | lists .*java
+- | my roll number is 47 keep that somewhere | notes .*47 // remember .*47
+- | note, sir said unit 4 is not coming in the exam | notes .*unit (4|four) // remember .*unit (4|four)
+- | i just got an idea, an app which finds empty classrooms, write it somewhere | notes .*classroom // lists .*classroom // remember .*classroom
+- | what was that thing i wrote about the project | notes
+- | i don't want to forget this, library closes at 8 on saturday | notes .*library // remember .*library // remind .*library
+- | can you throw away the note about classrooms | notes .*(clear|delete|empty|remove)
+
+[maths and dates]
+- | 17 into 6 | say:102
+- | cube of 9 | say:729
+- | 72 minus 38.5 | say:33\.5
+- | three fourth of 640 | say:480
+- | how late is it | say:\d
+- | what is 250 plus 18 percent gst | say:295
+- | i got 412 out of 500 how much percent is it | say:82
+- | chai is 15 rupees and i drink 3 a day how much in a month | say:1,?3\d\d
+- | we are four people and the bill is 1860 how much each | say:465
+- | how many days are there in february 2028 | say:29|twenty.?nine
+- | which day was it on 9 march 2006 | say:thursday
+- | how many days left for diwali | say:\d // search_web .*diwali
+- | 5 kilometre is how many miles | say:3\.1
+- | i'm 5 foot 7 what is that in cm | say:170
+- | if it's 5 in the evening here what is the time in dubai | say:3[:. ]?30|half past three|three.?thirty
+
+[weather news facts]
+- | temperature in delhi | get_weather .*delhi
+- | gold rate today | search_web .*gold
+- | did india win | search_web .*(india|cricket|match) // news // say:(which|what)
+- | what is the full form of html | say:hyper.?text
+- | should i carry a jacket tomorrow | get_weather
+- | is it going to rain, i have cricket in the evening | get_weather
+- | can you tell me how is the weather in manali this week | get_weather .*manali
+- | what happened in the world today | search_web .*(news|world|today|headlines) // news // briefing
+- | when is the gate exam next year | search_web .*gate // show_search .*gate // read_web .*gate // steps .*gate
+- | is there any new phone launched this week | search_web .*(phone|launch) // news
+- | which is bigger russia or canada | say:russia
+- | who made python, the language not the snake | search_web .*python // say:(guido|rossum)
+- | is mahabaleshwar very far from pune | directions .*mahabaleshwar // search_web .*mahabaleshwar // show_search .*mahabaleshwar // say:\d
+- | i'm hungry, is there any pizza place near me | directions .*pizza // show_search .*pizza // search_web .*pizza // steps .*pizza // open_app .*(maps|zomato|swiggy|pizza)
+- | tell me about chandrayaan 3 | say:(moon|lunar|isro|chandrayaan) // read_web .*chandrayaan // search_web .*chandrayaan
+
+[files]
+- | new folder semester 6 | new_folder .*semester (6|six)
+- | open the ppt of seminar | open_file .*seminar // find_file .*seminar
+- | get me a wallpaper of mountains | download .*mountain // show_search .*mountain // steps .*mountain
+- | my java lab file, where did i keep it | find_file .*java // open_file .*java // steps .*java
+- | what's written in the hostel rules pdf | read_file .*hostel // open_file .*hostel // find_file .*hostel
+- | the pdf from gmail just finished downloading show it | open_latest
+- | i want all my dbms stuff in one place, make a folder for it in documents | new_folder .*dbms
+- | can you open my photos from goa trip | open_file .*goa // open_folder .*goa // find_file .*goa // open_app .*(goa|photos)
+- | i can't find my marksheet | find_file .*mark ?sheet // open_file .*mark ?sheet
+- | i have to practise my speech read me that file | read_file .*speech // open_file .*speech // find_file .*speech
+
+[text jobs]
+- | summary of copied text | text_job summari[sz]e copied
+- | say this in simple words | text_job .*(explain|simpl|rewrite|rephrase|summari[sz]e) // look_at_screen
+- | what i selected put it in hindi | text_job translate selected Hindi
+- | this paragraph is too long just tell me the main points | text_job summari[sz]e // look_at_screen // read_web
+- | my english is bad here correct it | text_job fix
+- | i don't get this code i highlighted | text_job explain selected
+- | please make the selected mail sound more professional | text_job .*(rewrite|formal|professional|polish|rephrase|fix)
+- | my eyes are tired read this selected part for me | text_job read (selected|this)
+- | i got some red error, what does it want from me | look_at_screen // text_job (read|explain) (selected|copied)
+- | the copied text is in french i think, what does it say | text_job (translate|explain|read) copied
+
+[games and stores]
+- | find cyberpunk on steam na | stores .*cyberpunk
+- | learn this game by yourself | learn_game
+- | do i have rocket league or not | stores // find_file .*rocket // open_app .*rocket
+- | i'm bored let's play gta | open_app .*(gta|grand) // stores .*(gta|grand)
+- | is there any sale going on steam | stores .*steam // open_app .*steam // search_web .*steam // steps .*steam // show_search .*steam
+- | what is free on epic this week | stores .*epic // search_web .*epic // open_app .*epic // steps .*epic // show_search .*epic
+- | how much is red dead on steam | stores .*red dead // search_web .*red dead // steps .*red dead // show_search .*red dead
+- | take over and play for me, you know this game | learn_game
+
+[phone]
+- | insta on my mobile please | phone .*insta
+- | put my phone on vibrate | phone .*(silent|mute|volume|ring|vibrat)
+- | how much charge on the mobile | phone .*(battery|status)
+- | i can't find my phone anywhere | phone .*(ring|find)
+- | it's dark here put on the phone light | phone .*(torch|flash|light)
+- | can i see my phone here on the laptop | phone .*(view|show|screen|mirror)
+- | whatsapp aman that class is cancelled | whatsapp .*aman.*cancel
+
+[chat]
+- | aman move a bit i can't see the screen | none
+- | then the professor said open your books to page forty | none
+- | so in this lecture we will see how a timer interrupt works | none
+- | bro what a play that was | none
+- | my battery is also dead like me today | none
+- | he didn't even reply to my message yaar | none
+- | the volume of a cone is one third pi r squared h | none
+- | don't forget to like share and subscribe | none
+- | haan haan i'm coming two minutes | none
+- | mummy i already ate | none
+- | did you see her face when sir called her name | none
+- | uff this chapter is never ending | none
+- | and this is why the romans built such straight roads | none
+- | i'm feeling little nervous about my viva | say:.
+- | suggest me a name for my project | say:.

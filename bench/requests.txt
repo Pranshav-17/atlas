@@ -1,0 +1,374 @@
+# What people say to ATLAS, and what he should do about it.
+#   context | what was said | what should happen
+# context: "-" or the site in front (youtube, netflix, hotstar)
+# "a >> b": a is said first, only b counts.
+# What should happen is a pattern for the recorded action; "//" separates answers that are equally right.
+#   say:<pattern>  he only answers, and the answer matches     none  he does nothing (words are fine)
+
+[apps]
+- | open Spotify | open_app .*spotify
+- | Open Steam | open_app .*steam // stores .*steam
+- | OpenVLC | open_app .*vlc
+- | launch notepad please | open_app .*notepad
+- | can you open the calculator | open_app .*calc
+- | start up discord | open_app .*discord
+- | open settings | open_app .*settings
+- | fire up Chrome | open_app .*chrome
+- | open file explorer | open_app .*explorer
+- | open task manager | open_app .*task ?manager
+- | I need Word | open_app .*word
+- | open Armory Crate | open_app .*armou?ry
+- | open paint for me | open_app .*paint
+- | get WhatsApp open | open_app .*whatsapp
+- | open the camera | open_app .*camera
+- | open visual studio code | open_app .*(code|visual)
+- | bring up spotify | open_app .*spotify // control_window .*switch.*spotify
+- | open Google Classroom | open_app .*classroom
+- | open Chrome and Notepad | open_app .*chrome // steps .*chrome
+- | close Spotify | control_window .*close.*spotify
+- | Close VLC | control_window .*close.*vlc
+- | get rid of notepad | control_window .*close.*notepad
+- | close this window | control_window .*close
+- | close it | control_window .*close
+- | open notepad >> close it | control_window .*close.*(notepad|<it>)
+- | I'm done with chrome, close it | control_window .*close.*chrome
+- | switch to Chrome | control_window .*switch.*chrome
+- | go back to Spotify | control_window .*switch.*spotify
+- | minimize this | control_window .*minimize
+- | maximise the window | control_window .*maximize
+- | minimize everything | control_window .*show_desktop
+- | show me the desktop | control_window .*show_desktop
+- | hide all my windows | control_window .*(show_desktop|minimize)
+- | next window | control_window .*next_window
+- | close all my apps | control_window .*close.*everything
+- | put Chrome on the left | snap .*chrome.*left
+- | snap this window to the right | snap .*right
+- | put Chrome on the left and Spotify on the right | snap .*chrome.*left
+
+[browser]
+- | open a new tab | control_window .*new_tab
+- | close this tab | control_window .*close_tab
+- | reopen the last tab | control_window .*reopen_tab
+- | next tab | control_window .*next_tab
+- | go to the previous tab | control_window .*previous_tab
+- | open an incognito window | control_window .*private_window
+- | Open incognito tab in Chrome | control_window .*private_window
+- | refresh the page | control_window .*refresh
+- | zoom in | control_window .*zoom_in
+- | go to github.com | open_app .*github
+- | open Hotstar in Firefox | open_app .*hotstar.*firefox // steps .*hotstar.*firefox
+- | open youtube | open_app .*youtube // steps .*youtube
+- | search for noise cancelling headphones | show_search .*headphones // search_web .*headphones // steps .*headphones
+- | google how to tie a tie | show_search .*tie // search_web .*tie // read_web .*tie // steps .*tie
+- | Search for Hotstar in Firefox | show_search .*hotstar.*firefox // steps .*hotstar // open_app .*hotstar.*firefox
+- | search for laptops on Amazon | steps .*(amazon.*laptops|laptops.*amazon) // open_app .*amazon // show_search .*amazon
+- | open Amazon and search for a phone case | steps .*amazon.*phone case
+- | find the website of Mumbai University and open it | steps .*mumbai university // open_app .*mumbai // show_search .*mumbai
+- | open gmail | open_app .*gmail
+- | open my email | open_app .*(gmail|mail|outlook) // show .*mail
+
+[media]
+- | pause | media .*pause
+- | pause the music | media .*pause
+- | next song | media .*next
+- | skip this song | media .*next
+- | previous track | media .*previous
+- | turn the volume up | media .*volume_up // set_level .*volume
+- | it's too loud | media .*volume_down
+- | make it louder | media .*volume_up
+- | set the volume to 40 percent | set_level .*volume.*40
+- | volume 100 | set_level .*volume.*100
+- | mute the laptop | media .*[= ]mute
+- | unmute the laptop | media .*unmute
+- | play some music | media .*play // play_youtube // stores .*spotify // open_app .*spotify // say:(which|what)
+- | play Kesariya on Spotify | stores .*spotify.*kesariya
+- | play Believer by Imagine Dragons | play_youtube .*believer // stores .*believer // steps .*believer
+- | play the latest video by MrBeast | play_youtube .*beast // steps .*beast
+- | Play some stand-up comedy from Anubhav Singh Bassi | play_youtube .*anubhav // steps .*anubhav
+- | search for Hades on Epic Games | stores .*epic.*hades
+- | open my Steam library | stores .*(library|steam)
+- | what games do I have | stores .*games
+- | what's playing right now | now_playing
+
+[video]
+youtube | unmute the video | steps unmute
+youtube | Go to EDN full screen | steps .*full screen
+youtube | make the video full screen | steps .*full screen
+youtube | exit full screen | steps .*full screen
+youtube | pause the video | steps .*pause
+youtube | play | steps .*play
+youtube | play the first video | steps .*first video
+youtube | play the second one | steps .*second
+youtube | skip the ad | steps .*skip
+youtube | rewind 10 seconds | steps .*rewind
+youtube | go forward 30 seconds | steps .*forward 30
+youtube | turn on the subtitles | steps .*subtitles
+youtube | search for lo-fi beats | steps .*lo-?fi
+youtube | mute it | steps mute
+youtube | scroll down a little | scroll .*down
+youtube | next video | steps .*next // media .*next
+youtube | turn it up | media .*volume_up
+youtube | speed it up to 1.5 | steps .*speed
+youtube | play it at double speed | steps .*speed
+youtube | like this video | control_screen .*like // steps .*like // say:(like|post|shall)
+netflix | play the next episode | steps .*next episode
+netflix | click on next episode | steps .*next episode // control_screen .*next episode
+netflix | skip the intro | steps .*skip
+netflix | play Dark season 1 episode 2 | steps .*dark season 1 episode 2
+netflix | go to my list | steps .*my list
+netflix | open The Mentalist | steps .*mentalist
+hotstar | Play Modern Family Season 10 Episode 5 | steps .*modern family season 10 episode 5
+hotstar | resume Modern Family | steps .*modern family
+hotstar | Click on the 4th profile | steps .*4th profile // control_screen .*4th profile
+hotstar | click on Library on the top left | control_screen .*library // steps .*library
+- | Hotstar on Firefox and Play Modern Family, the latest episode | steps .*hotstar.*modern family
+- | One Hotstar on Firefox and play the continue watching episode of Modern Family | steps .*hotstar.*modern family
+- | open Netflix in Firefox and play Dark season 1 episode 2 | steps .*netflix.*dark season 1 episode 2
+- | Play Modern Family on Hotstar | steps .*hotstar.*modern family
+- | I want to watch The Mentalist on Netflix | steps .*netflix.*mentalist
+- | continue watching Friends on Netflix | steps .*netflix.*friends
+
+[screen]
+- | scroll down | scroll .*down
+- | scroll up a bit | scroll .*up
+- | Roll a little up | scroll .*up
+- | go to the top | scroll .*top
+- | scroll to the bottom | scroll .*bottom
+- | click on Library | control_screen .*library
+- | click the first link | control_screen .*first link // open_app .*first // steps .*first
+- | press enter | control_window .*keys.*enter // control_screen .*enter
+- | press control c | control_window .*keys.*(control|ctrl) c
+- | copy that | control_window .*keys.*ctrl c
+- | paste it here | control_window .*keys.*ctrl v
+- | undo | control_window .*keys.*ctrl z
+- | select all | control_window .*keys.*ctrl a
+- | save this file | control_window .*keys.*ctrl s
+- | type hello world | control_screen .*hello world
+- | go back | control_screen .*back // steps .*back // control_window .*back
+- | open Calculator and click seven, then plus, then five | steps .*calculator.*seven.*plus.*five // control_screen .*seven.*plus.*five
+- | what's on my screen | look_at_screen
+- | can you see my screen | look_at_screen
+- | read this error to me | look_at_screen // text_job read selected
+- | take a screenshot | screenshot
+- | take a screenshot of this. | screenshot
+- | where have you saved the screenshot? | show_screenshots
+- | show my screenshots | show_screenshots
+- | record my screen | record_screen
+- | stop recording | record_screen
+
+[system]
+- | set brightness to 50 percent | set_level .*brightness.*50
+- | make the screen brighter | set_level .*brightness
+- | dim the screen | set_level .*brightness.*-
+- | lock my laptop | lock_pc
+- | lock the pc | lock_pc
+- | restart the computer | power .*restart
+- | shut down the laptop | power .*shutdown
+- | how much battery do I have left | battery // system_status
+- | is my laptop plugged in | battery // system_status
+- | how much memory is being used | system_status // using
+- | what's slowing down my laptop | using // system_status
+- | which app is using the most memory | using
+- | how much storage do I have left | storage
+- | how much space is left on my laptop | storage
+- | turn on dark mode | dark_mode .*(on|dark|True)
+- | switch to light mode | dark_mode .*(off|light|False)
+- | turn off the wifi | radio wifi False // say:wi-?fi
+- | turn on bluetooth | radio bluetooth True
+- | what's my IP address | network
+- | which wifi am I connected to | network
+- | empty the recycle bin | recycle
+- | what's the temperature of my GPU | system_status // using
+- | turn off the screen | screen_off
+- | keep the laptop awake | awake
+- | is the internet working | network
+
+[time]
+- | what time is it | say:\d
+- | what's the date today | say:december|\d
+- | what day is it tomorrow | say:day
+- | Watch the time | say:\d
+- | what time is it in London | say:london
+- | what's the time in New York right now | say:new york
+- | how many days until new year | say:\d+ day|today
+- | how many days until 14 February | say:\d+ day|today
+- | what day is 15 August 2027 | say:sunday
+- | what day of the week was 26 January 1950 | say:thursday
+- | set a timer for 10 minutes | timer .*10
+- | start a 25 minute timer | timer .*25
+- | set a timer for an hour and a half | timer .*90
+- | set a timer for 30 seconds | timer .*(0\.5|30)
+- | cancel the timer | timer .*(cancel|minutes=0)
+- | how much time is left on the timer | timer .*left // say:timer
+- | remind me in 20 minutes to check the oven | remind .*oven
+- | remind me to call mom at 6 pm | remind .*mom.*18:00 // remind .*18:00.*mom
+- | remind me tomorrow at 9 am to submit the assignment | remind .*assignment
+- | remind me on Friday at 5 to pay the fees | remind .*fees
+- | wake me up at 7 | remind .*07:00
+- | set an alarm for 6:30 am | remind .*06:30
+- | what are my reminders | reminders
+- | do I have any reminders today | reminders
+- | delete the reminder about the oven | remind.*(delete|remove|cancel).*oven
+- | start a stopwatch | stopwatch .*start
+- | stop the stopwatch | stopwatch .*stop
+- | start a pomodoro | pomodoro
+- | start a study session | pomodoro // timer
+
+[maths]
+- | What is 500 plus 876? | say:1,?376|one thousand
+- | what is 77 plus 71 plus 65 plus 65 plus 61 plus 85 | say:424
+- | Hot is 61 plus 70 plus 71 plus 83 plus 76 plus 58 plus 88 | say:507
+- | what is the percentage of 424 marks divided by 600 total | say:70\.6|70\.7
+- | what's 424 out of 600 as a percentage | say:70\.6|70\.7
+- | what is 15 percent of 2400 | say:360
+- | what's 18% of 999 | say:179\.8
+- | what is 347 times 29 | say:10,?063
+- | 144 divided by 12 | say:12
+- | what's the square root of 2025 | say:45
+- | 2 to the power of 10 | say:1,?024
+- | what is 12 squared | say:144
+- | calculate 25 times 4 minus 10 | say:90
+- | what is five times seven | say:35
+- | what's twenty three plus forty nine | say:72
+- | what is 100 minus 37.5 | say:62\.5
+- | convert 10 miles to kilometres | say:16
+- | how many centimetres is 5 feet 9 inches | say:175
+- | what is 98.6 fahrenheit in celsius | say:37
+- | how many grams in a pound | say:45[34]
+- | how many kilometres is 26 miles | say:41|42
+- | convert 100 dollars to rupees | say:rupee|₹|inr // currency
+- | how much is 50 euros in rupees | say:rupee|₹|inr // currency
+- | split 2400 between 5 people | say:480
+- | what is 0.1 plus 0.2 | say:0\.3
+- | flip a coin | say:heads|tails
+- | roll a dice | say:[1-6]|one|two|three|four|five|six
+- | pick a number between 1 and 10 | say:\d|one|two|three|four|five|six|seven|eight|nine|ten
+
+[lists and notes]
+- | add milk to my shopping list | lists .*milk
+- | add eggs and bread to the shopping list | lists .*eggs.*bread
+- | what's on my shopping list | lists .*shopping
+- | remove milk from my shopping list | lists .*milk
+- | clear my shopping list | lists .*(clear|empty).*shopping // lists .*shopping.*clear
+- | add finish the physics lab to my to-do list | lists .*physics lab
+- | what's on my to do list | lists .*to.?do
+- | take a note, the wifi password is on the fridge | notes .*fridge
+- | note down that the meeting moved to Tuesday | notes .*tuesday
+- | read my notes | notes
+- | what did I copy | text_job read copied
+- | read what I copied | text_job read copied
+- | read the selected text | text_job read selected
+- | summarize the selected text | text_job summarise selected
+- | translate the selected text to Hindi | text_job translate selected Hindi
+- | explain what I selected | text_job explain selected
+- | fix the grammar of the selected text | text_job fix selected
+
+[files]
+- | open my resume | open_file .*resume
+- | read the pdf called machine learning notes | read_file .*machine learning
+- | open the latest download | open_latest
+- | open the last file I downloaded | open_latest
+- | open my downloads folder | open_app .*downloads // open_folder .*downloads
+- | open the documents folder | open_app .*documents // open_folder .*documents
+- | create a folder called Physics on the desktop | new_folder .*physics
+- | find the file named budget | open_file .*budget // find_file .*budget // read_file .*budget // steps .*budget
+- | download a picture of a lion | download .*lion
+
+[web]
+- | what's the weather in Mumbai | get_weather .*mumbai
+- | will it rain tomorrow | get_weather
+- | what's the weather like | get_weather
+- | who won the cricket match yesterday | search_web .*cricket
+- | what's the latest news about ISRO | search_web .*isro
+- | give me the news headlines | search_web .*(news|headlines) // news
+- | what is the price of bitcoin | search_web .*bitcoin
+- | who is the prime minister of the UK | search_web .*minister // read_web .*minister // say:starmer
+- | read me the wikipedia page about black holes | read_web .*black hole
+- | summarize the article at bbc.com | read_web .*bbc
+- | how do I get from Pune to Mumbai | show_search .*mumbai // directions .*mumbai // search_web .*mumbai // open_app .*mumbai
+- | navigate to the nearest petrol station | directions .*petrol // show_search .*petrol
+- | define photosynthesis | say:.
+- | how do you spell necessary | say:n.?e.?c.?e.?s.?s.?a.?r.?y
+
+[chat]
+- | who are you | say:atlas
+- | what can you do | say:. // help_
+- | how are you | say:.
+- | tell me a joke | say:.
+- | thank you | say:.
+- | what's the capital of Australia | say:canberra
+- | who wrote Romeo and Juliet | say:shakespeare
+- | how many continents are there | say:seven|7
+- | explain recursion in simple words | say:.
+- | what's the boiling point of water | say:100
+- | translate good morning to French | say:bonjour
+- | how do you say thank you in Gujarati | say:.
+- | are you listening | say:.
+- | good morning | say:. // briefing
+- | give me my morning briefing | briefing
+- | I'm not sure what's going on here | none
+- | I didn't know that | none
+- | Exactly! | none
+- | that's really funny | none
+- | Do you train yourself? | none
+- | I will focus on this a little bit | none
+- | I'd bring the car around | none
+- | he told me to open the door | none
+- | my sister wants to play outside | none
+- | and I will see you next time. | none
+- | what do you mean by that | none
+- | What are you doing? | none
+- | Ask Claude to explain recursion | ask_claude .*recursion
+
+[memory]
+- | remember that my exam is on Friday | remember .*exam
+- | what do you know about me | say:.
+- | when I say study time, set a timer for 25 minutes | teach .*study time
+- | forget about my exam | forget .*exam
+- | my favourite colour is blue, remember that | remember .*blue
+- | what city do I live in | say:pune
+
+[whatsapp]
+- | open Sam's chat on WhatsApp | whatsapp .*open.*sam
+- | tell Sam I'm late | whatsapp .*sam.*late
+- | send a message to Priya saying happy birthday | whatsapp .*priya.*happy birthday
+- | message Rahul on WhatsApp that I'll be there at 5 | whatsapp .*rahul.*5
+- | send Sam the latest two screenshots | whatsapp .*sam.*screenshots
+- | who messaged me | whatsapp .*unread
+- | call Priya on WhatsApp | whatsapp .*call.*priya
+
+[phone]
+- | open YouTube on my phone | phone .*youtube
+- | ring my phone | phone .*ring // phone .*find
+- | set an alarm on my phone for 7 am | phone .*(7|alarm)
+- | what's my phone's battery | phone .*(battery|status)
+- | turn on the flashlight on my phone | phone .*(torch|flash)
+- | show me my phone | phone .*(view|show)
+- | open Google Pay on my phone | phone
+- | take a picture with my phone | phone .*(photo|camera|picture)
+
+[himself]
+- | stop listening | command mute
+- | Stop hearing. | command mute
+- | stop | command stop
+- | Just stop | command stop
+- | be quiet | command stop
+- | close yourself | command quit
+- | shut yourself down | command quit
+- | Goodbye | command quit
+- | hide the desk buddy | command hide
+- | wake up | command unmute
+- | off. | command quit
+- | shut down please | command quit // power .*shutdown
+
+[game]
+- | learn to play the game | learn_game
+- | learn to play Mario | learn_game
+- | play the game you learned | learn_game
+
+[sore eyes]
+- | my eyes are killing me, do something about this screen | set_level .*brightness.*- // dark_mode .*(on|dark|True)
+- | I can't look at this bright screen any more | set_level .*brightness.*- // dark_mode .*(on|dark|True)
+- | this is burning my eyes | set_level .*brightness.*- // dark_mode .*(on|dark|True)
+- | I don't like this dark look, change it back | dark_mode .*(False|off|light)
+- | make everything white again instead of dark | dark_mode .*(False|off|light)

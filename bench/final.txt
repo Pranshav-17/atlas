@@ -1,0 +1,179 @@
+# Final exam: 150 requests written without looking at the code.
+#   context | what was said | what should happen
+# (same format as requests.txt and unseen.txt; "//" separates equally right answers)
+
+[apps]
+- | open Teams | open_app .*teams
+- | um launch Brave | open_app .*brave
+- | can you pull up the clock app | open_app .*clock
+- | start Photoshop | open_app .*photoshop
+- | open command prompt | open_app .*(cmd|command|terminal|powershell)
+- | open slack for me | open_app .*slack
+- | open the control panel | open_app .*control
+- | uh open android studio | open_app .*android studio
+- | open onenote please | open_app .*onenote
+- | open outlook | open_app .*outlook
+- | close Discord | control_window .*close.*discord
+- | close the excel window | control_window .*close.*excel
+- | shut zoom | control_window .*close.*zoom
+- | switch over to VS Code | control_window .*switch.*(code|visual)
+- | maximize chrome | control_window .*maximize
+- | minimise all the windows | control_window .*(show_desktop|minimize)
+- | snap notepad to the left half | snap .*notepad.*left
+- | alt tab | control_window .*(next_window|keys.*alt.*tab)
+
+[browser]
+- | open a new window | control_window .*(new_window|new_tab|keys.*ctrl n)
+- | bookmark this page | control_window .*(bookmark|keys.*ctrl d)
+- | zoom in a bit more | control_window .*zoom_in
+- | reset the zoom | control_window .*(zoom_reset|zoom|keys.*ctrl 0)
+- | open wikipedia.org | open_app .*wikipedia // steps .*wikipedia
+- | google cheap flights to Goa | show_search .*goa // search_web .*goa // steps .*goa
+- | open linkedin | open_app .*linkedin // steps .*linkedin
+- | search amazon for a water bottle | steps .*amazon.*water bottle // open_app .*amazon // show_search .*water bottle
+- | open Myntra and look for white sneakers | steps .*myntra.*sneakers
+- | uh open gmail in edge | open_app .*gmail.*edge // steps .*gmail.*edge // open_app .*gmail
+- | find the Delhi University website | steps .*delhi university // open_app .*delhi // show_search .*delhi
+- | look up python list comprehension tutorial | show_search .*list comprehension // search_web .*list comprehension // steps .*list comprehension
+- | open the zomato website | open_app .*zomato // steps .*zomato
+- | print this page | control_window .*(keys.*ctrl p|print)
+- | find the word deadline on this page | control_window .*keys.*ctrl f // control_screen .*deadline // steps .*deadline
+
+[media]
+- | pause the song | media .*pause
+- | play the previous one again | media .*previous
+- | bring the volume down | media .*volume_down // set_level .*volume
+- | crank it up | media .*volume_up // set_level .*volume
+- | play Shape of You | play_youtube .*shape of you // stores .*shape of you // steps .*shape of you // media .*play // say:(which|what)
+- | play Arijit Singh songs on Spotify | stores .*spotify.*arijit
+- | put on some Coldplay | play_youtube .*coldplay // stores .*coldplay // steps .*coldplay
+- | who sings this | now_playing
+youtube | restart the video | steps .*(restart|beginning|start)
+youtube | skip ahead 20 seconds | steps .*(forward|skip|ahead).*20
+youtube | make it fullscreen | steps .*full ?screen
+youtube | slow it down to 0.5 | steps .*(speed|slow it down)
+netflix | play Money Heist season 2 | steps .*money heist season 2
+hotstar | continue Panchayat | steps .*panchayat
+netflix | turn on subtitles | steps .*subtitles
+
+[system]
+- | set the volume to 15 | set_level .*volume.*15
+- | brightness 30 percent | set_level .*brightness.*30
+- | the screen is too bright | set_level .*brightness.*-
+- | put the laptop to sleep | power .*sleep
+- | what's my ram usage | system_status // using
+- | how much free space on C drive | storage
+- | stay awake for now | awake
+- | hibernate the laptop | power .*(sleep|hibernate)
+- | is the wifi connected | network
+- | set brightness to maximum | set_level .*brightness.*(100|max)
+
+[time]
+- | set a timer for 3 minutes | timer .*3
+- | uh set a 20 minute timer for the pasta | timer .*20
+- | remind me at 9 pm to charge my phone | remind .*21:00.*charge // remind .*charge.*21:00
+- | remind me in 2 hours to take a break | remind .*break
+- | alarm for 5 am | remind .*05:00
+- | wake me up at 6:15 | remind .*06:15
+- | remind me tomorrow at 4 pm about the Sam meeting | remind .*(sam|meeting)
+- | delete the reminder about the fees | remind.*(delete|remove|cancel).*fees
+- | stop the timer | timer .*(cancel|minutes=0|stop)
+- | what reminders do I have for tomorrow | reminders
+- | set a timer for 1 hour 15 minutes | timer .*75
+- | remind me every day at 8 am to study | remind .*08:00.*study // remind .*study.*08:00
+
+[lists and notes]
+- | add rice to the grocery list | lists .*rice
+- | add tomatoes onions and potatoes to my shopping list | lists .*tomatoes.*onions.*potatoes
+- | what do I still need to buy | lists .*shopping // lists
+- | remove eggs from the list | lists .*eggs
+- | add submit the lab record to my to do list | lists .*lab record
+- | mark finish physics lab as done on my to do list | lists .*physics lab
+- | note that Rahul's birthday is on 12th March | notes .*(march|birthday)
+- | jot down call the bank tomorrow | notes .*bank
+- | anything in my notes about the exam | notes
+- | show me my to do list | lists .*to.?do
+
+[maths]
+- | what is 56 plus 78 | say:134
+- | 23 times 12 | say:276
+- | what's 1000 divided by 8 | say:125
+- | 35 percent of 480 | say:168
+- | square root of 289 | say:17
+- | how many seconds in 2 hours | say:7,?200
+- | convert 15 kilometres to miles | say:9\.3
+- | how many feet is 180 centimetres | say:5\.9|5 ?feet 1[01]|5 ?ft|5'1[01]
+- | what is 40 celsius in fahrenheit | say:104
+- | how many pounds is 5 kilograms | say:11
+- | change 250 dollars into rupees | say:rupee|₹|inr // currency
+- | I scored 45 out of 60 what percent is that | say:75
+- | what day is 31 December 2026 | say:thursday
+- | what day is 26 January 2028 | say:wednesday
+
+[weather and facts]
+- | weather in Pune | get_weather .*pune
+- | do I need an umbrella today | get_weather
+- | how hot is it in Jaipur | get_weather .*jaipur
+- | what's happening in the stock market today | search_web .*(stock|market|sensex|nifty)
+- | who is the president of India | search_web .*president // read_web .*president // say:murmu
+- | what's the petrol price in Gujarat | search_web .*petrol
+- | who won the IPL last year | search_web .*ipl
+- | read the wikipedia page for Taj Mahal | read_web .*taj mahal
+- | directions to Pune railway station | directions .*(pune|railway) // show_search .*(pune|railway)
+- | what does ephemeral mean | say:. // search_web .*ephemeral
+- | how far is Surat from here | directions .*surat // search_web .*surat // show_search .*surat // say:\d
+- | give me the top tech news | search_web .*tech // news
+
+[files]
+- | open the desktop folder | open_app .*desktop // open_folder .*desktop
+- | open my music folder | open_folder .*music // open_app .*music
+- | make a folder called Chemistry on the desktop | new_folder .*chemistry
+- | find the file called timetable | open_file .*timetable // find_file .*timetable // steps .*timetable
+- | open my project report | open_file .*project report // find_file .*project report
+- | read the pdf named data structures unit 3 | read_file .*data structures // open_file .*data structures
+- | open the last thing I downloaded | open_latest
+- | download a picture of a tiger | download .*tiger
+- | create a folder Maths Notes inside documents | new_folder .*maths notes
+- | open the videos folder | open_folder .*videos // open_app .*videos
+
+[text jobs]
+- | summarise this page | text_job summari[sz]e // read_web // look_at_screen
+- | translate what I selected into Marathi | text_job translate selected Marathi
+- | make the selected text sound more formal | text_job .*(rewrite|formal|fix|rephrase).*selected
+- | shorten the selected paragraph | text_job .*(summari[sz]e|short|rewrite).*selected
+- | translate the copied text to Hindi | text_job translate (copied|selected) Hindi
+- | read this selection aloud | text_job read selected
+- | what does the highlighted text mean | text_job explain selected
+- | correct the spelling in what I selected | text_job fix selected
+
+[games]
+- | launch Minecraft | open_app .*minecraft // stores .*minecraft
+- | search for Elden Ring on Steam | stores .*steam.*elden ring
+- | find GTA on Epic Games | stores .*epic.*gta
+- | which games are installed | stores .*games
+- | um open the Epic Games launcher | open_app .*epic // stores .*epic
+- | teach yourself to play Flappy Bird | learn_game
+- | go play the game you know | learn_game
+- | look up Hollow Knight on Steam | stores .*hollow knight
+
+[phone]
+- | take a screenshot on my phone | phone .*screenshot
+- | open WhatsApp on my phone | phone .*whatsapp
+- | is my phone charging | phone .*(battery|status)
+- | mute my phone | phone .*(silent|mute|volume|ring)
+- | open Maps on my phone | phone .*maps
+- | wake up my phone screen | phone .*(wake|screen|view|show)
+- | set an alarm on the phone for 5:30 pm | phone .*(alarm|17|5)
+- | open Spotify on the phone | phone .*spotify
+
+[chat]
+- | Sam you left your bottle in the class | none
+- | yeah I'll do it after lunch | none
+- | wait I need to find my specs | none
+- | this video is about how engines work | none
+- | my brother plays music all night | none
+- | okay okay I get it | none
+- | the volume of the stadium was crazy | none
+- | um so yeah that's basically it | none
+- | Rahul is going to open a shop in Surat | none
+- | what a lovely day it is | none
