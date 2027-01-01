@@ -239,7 +239,9 @@ You need 64-bit Windows, an NVIDIA graphics card, [uv](https://docs.astral.sh/uv
 [Ollama](https://ollama.com), and Chrome or Edge. It was built on Windows 11 with an 8 GB RTX 5070 laptop card
 and 16 GB of RAM; other machines are untested.
 
-In PowerShell, from this folder:
+Get the files with `git clone https://github.com/Pranshav-17/atlas`, or **Code → Download ZIP** on GitHub and unpack it.
+
+In PowerShell, from that folder:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File install.ps1
@@ -304,6 +306,8 @@ Tailscale's settings on the phone.
 Hold the side button and talk. A map rises from the lower edge of the phone, and its hills follow your voice. It shows what you said, what he's doing and his answer,
 then sinks again. Tap the map when you're finished or to speak again, and tap above it to close it. The first time, Android asks for the microphone: it's only used while
 that map is open. The small rings on the map change its look: Violet night, Lagoon, Canyon or Paper map.
+
+![The phone app: talking to him, the buttons, and what he may do on the phone](docs/pictures/phone.jpg)
 
 **The app** has five screens: **Talk**, **Controls** (buttons for sound, video and the PC), **Screen** (the PC's screen: tap to click, type, press keys), **Lists** and **Phone**. **Stop** is at the top of every one.
 
