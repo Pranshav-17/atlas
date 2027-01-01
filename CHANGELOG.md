@@ -3,6 +3,19 @@
 The newest version is on top. The first number changes when something you rely on works differently, the second when he can do
 something new, the third when only mistakes were fixed.
 
+## 1.1.1 (2 January 2027)
+
+- His windows open as private ones, so Ctrl+Shift+T in Chrome no longer brings them back. The look you choose is now kept with his settings.
+- The phone's window on the PC no longer starts a second ATLAS.
+- Private or guest mode turned on while he's learning about you: nothing is saved.
+- More buttons that cost money, speak for you or can't be undone get a question first, also in other languages. On the phone, Enter asks too unless you're in a search box.
+- A page he reads, an imported calendar or a window's title can't ask him for things.
+- Whatever breaks, he says so and is ready again, instead of staying on "thinking".
+- Your lists and notes are safe when two things save at once, and a damaged line costs only that line.
+- What he types is no longer in his log.
+- Reading the text you selected keeps a picture or files you had copied.
+- Removing the phone also closes what was opened for it in Tailscale.
+
 ## 1.1.0 (2 January 2027)
 
 - The phone app is new to look at: five roomy screens instead of one crowded one, keys with depth, and his map as a hill cut from sheets.

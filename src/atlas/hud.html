@@ -569,10 +569,10 @@ function land(canvas, isle) {
 }
 const face = land($('core'), 1), ground = land($('ground'), 0);
 function wear(id) {
-  if (id) root.dataset.look = localStorage.look = id; else { delete root.dataset.look; localStorage.removeItem('look'); }
+  if (id) root.dataset.look = id; else delete root.dataset.look;
   const css = getComputedStyle(root);
   for (const k of ['deep', 'mid', 'high', 'ink', 'glow']) paint[k] = css.getPropertyValue('--' + k).trim().match(/\w\w/g).map((x) => parseInt(x, 16) / 255);
-  for (const b of $('looks').children) b.setAttribute('aria-checked', b.value === (id || ''));
+  for (const b of $('looks').children) b.setAttribute('aria-checked', b.value === id);
   ground({ sink: .4 });
 }
 for (const l of [{ id: '', name: 'Slate' }, ...@looks@]) {
@@ -580,10 +580,10 @@ for (const l of [{ id: '', name: 'Slate' }, ...@looks@]) {
   b.value = l.id; b.setAttribute('role', 'radio');
   b.append(document.createElement('i'), l.name);
   for (const k of ['deep', 'mid', 'high', 'ink']) b.style.setProperty('--' + k, l[k] || { deep: '#0a1118', mid: '#15384a', high: '#4fb4d3', ink: '#9fd8ea' }[k]);
-  b.onclick = () => wear(l.id);
+  b.onclick = () => { wear(l.id); change('look', { name: l.id }); };
   $('looks').append(b);
 }
-wear(localStorage.look);
+wear(@look@);
 addEventListener('resize', () => ground({ sink: .4 }));
 let vol = 0, turn = 0, sink = 0, n = 0, t = 3, was = 0;
 function frame(ms) {

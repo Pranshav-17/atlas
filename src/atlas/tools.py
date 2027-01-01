@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import ctypes
+import functools
 import io
 import json
 import os
@@ -115,36 +116,69 @@ def init(mouth, bus) -> None:
 # -- memory --------------------------------------------------------------------------------
 
 
-def facts() -> list[str]:
-    if guest:
-        return []
+files = threading.RLock()  # held while one of his files is read, changed and written back: a request, the window and the clock all do that
+
+
+def alone(f):
+    """For what changes a file: nobody else touches it between the reading and the writing."""
+    @functools.wraps(f)
+    def inside(*a, **k):
+        with files:
+            return f(*a, **k)
+    return inside
+
+
+def _patient(do):
+    """A virus scanner or a backup can hold a file for a moment."""
+    for _ in range(20):
+        try:
+            return do()
+        except PermissionError:
+            time.sleep(0.05)
+    return do()
+
+
+def read_text(path: Path) -> str:
+    with files:
+        return _patient(lambda: path.read_text(encoding="utf-8", errors="replace"))
+
+
+def read_json(path: Path, empty):
+    """What's kept there, or `empty` when there's no such file or it's broken. One that can't be read now isn't empty: that raises, or the next write would wipe it."""
     try:
-        return json.loads(MEMORY.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return []
+        got = json.loads(read_text(path))
+    except (FileNotFoundError, ValueError):
+        return empty
+    return got if isinstance(got, type(empty)) else empty
 
 
-def write_json(path: Path, what) -> None:
+@alone
+def write(path: Path, text: str) -> None:
     """All or nothing: a crash halfway must not leave half a file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     new = path.with_suffix(".new")
-    new.write_text(json.dumps(what, indent=1, ensure_ascii=False), encoding="utf-8")
-    os.replace(new, path)
+    _patient(lambda: new.write_text(text, encoding="utf-8"))
+    _patient(lambda: os.replace(new, path))
+
+
+def write_json(path: Path, what) -> None:
+    write(path, json.dumps(what, indent=1, ensure_ascii=False))
+
+
+def facts() -> list[str]:
+    return [] if guest else read_json(MEMORY, [])
 
 
 def setting(name: str, default):
     try:
-        return json.loads((DATA / "settings.json").read_text(encoding="utf-8")).get(name, default)
-    except (OSError, ValueError):
+        return read_json(DATA / "settings.json", {}).get(name, default)
+    except OSError:
         return default
 
 
+@alone
 def set_setting(name: str, value) -> None:
-    try:
-        all_ = json.loads((DATA / "settings.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        all_ = {}
-    write_json(DATA / "settings.json", all_ | {name: value})
+    write_json(DATA / "settings.json", read_json(DATA / "settings.json", {}) | {name: value})
 
 
 back: list[tuple[str, object]] = []  # what undoes the request he's busy with: (what to say then, what to do)
@@ -171,7 +205,10 @@ def _new(fact: str, items: list[str]) -> bool:
     return bool(f) and all(f != i.lower().rstrip(".") for i in items)
 
 
+@alone
 def remember(fact: str) -> str:
+    if guest:  # it came on meanwhile, and facts() is empty then
+        return THEIRS
     items = facts()
     if _new(fact, items):
         if _NAME.search(fact):  # a corrected name replaces the misheard one
@@ -181,7 +218,10 @@ def remember(fact: str) -> str:
     return f"Saved. I now remember {len(items)} things."
 
 
+@alone
 def forget(about: str) -> str:
+    if guest:
+        return THEIRS
     items, taught = facts(), lessons()
     words = set(_plain(about).split()) - {"my", "the", "that", "i", "a", "am", "is", "about", "note", "notes", "phrase"} or {_plain(about)}
     keep = [f for f in items if not words <= set(_plain(f.replace("'s", "")).split())]  # "my exam" is "The user's exam is on Monday"
@@ -206,12 +246,7 @@ def _plain(text: str) -> str:
 
 
 def lessons() -> list[dict]:
-    if guest:
-        return []
-    try:
-        return json.loads(MEMORY.with_name("lessons.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return []
+    return [] if guest else read_json(MEMORY.with_name("lessons.json"), [])
 
 
 def _save_lessons(items: list[dict]) -> None:
@@ -230,7 +265,10 @@ def taught(text: str) -> str | None:
     return next((r["do"] for r in lessons() if r["when"] and not r.get("steps") and _plain(r["when"]) == _plain(text)), None)
 
 
+@alone
 def teach(do: str, when: str = "") -> str:
+    if guest:
+        return THEIRS
     # A web page or file must not be able to train ATLAS, so the lesson has to be in the user's own words.
     words = set(re.findall(r"\w{4,}", f"{do} {when}".lower()))
     if not _TEACHING.search(said) or sum(w in said.lower() for w in words) * 2 < len(words):
@@ -533,6 +571,8 @@ def lock_pc() -> str:
 
 def private(said: str) -> str:
     """For the log: what was asked, without the words that go to someone or into a note."""
+    if m := re.search(r"\b(?:typed?|write)\b(?=.)", said, re.I | re.S):  # what follows is the user's text, also when it's short or further on in an answer
+        said = said[:m.end()] + " …"
     m = re.search(r"\b(?:tell|message|text|whats ?app|send|reply|respond|write|type|note|remember|remind|say(?:ing)?|list)\b", said, re.I)
     words = said.split()
     return " ".join(words[:max(3, len(said[:m.end()].split()))]) + " …" if m and len(words) > 3 else said

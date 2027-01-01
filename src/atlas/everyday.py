@@ -6,7 +6,6 @@ from __future__ import annotations
 import contextlib
 import ctypes
 import html
-import json
 import os
 import random
 import re
@@ -16,7 +15,6 @@ import threading
 import time
 from ctypes import wintypes
 from datetime import datetime
-from pathlib import Path
 from urllib.parse import quote_plus
 
 import httpx
@@ -32,12 +30,7 @@ _PRIVATE = re.compile(r"\b(?:net ?banking|bank|paypal|razorpay|paytm|phonepe|goo
 # -- lists and notes -----------------------------------------------------------------------
 
 
-def _load(path: Path, empty):
-    try:
-        got = json.loads(path.read_text(encoding="utf-8"))
-        return got if isinstance(got, type(empty)) else empty
-    except (OSError, ValueError):
-        return empty
+_load = tools.read_json
 
 
 def _called(name: str) -> str:
@@ -46,6 +39,7 @@ def _called(name: str) -> str:
     return "to-do" if re.fullmatch(r"to ?do|to dos|task|tasks|things to do|homework", n) else {"groceries": "shopping", "grocery": "shopping"}.get(n, n or "to-do")
 
 
+@tools.alone
 def lists(do: str, name: str = "", what: str = "") -> str:
     all_, key = _load(LISTS, {}), _called(name)
     mine = all_.get(key, [])
@@ -76,6 +70,7 @@ def _same_item(said: str, item: str) -> bool:
     return bool(a) and a <= b
 
 
+@tools.alone
 def notes(do: str, what: str = "") -> str:
     all_ = _load(NOTES, [])
     if do == "add":
@@ -171,6 +166,8 @@ def selection() -> str:
     if hands._exe(h) in ("windowsterminal.exe", "cmd.exe", "powershell.exe", "conhost.exe"):
         return ""  # there Ctrl+C stops what's running
     before, n = clipboard(), ctypes.windll.user32.GetClipboardSequenceNumber()
+    if not before and ctypes.windll.user32.CountClipboardFormats():
+        return ""  # a picture or files: copying would lose those, and only text can be put back
     hands._chord(17, 67)
     for _ in range(12):
         time.sleep(0.05)
@@ -849,7 +846,9 @@ MORE = {"tracker": tracker, "agenda": agenda, "routine": routines, "quiz": study
 CLOCK = {"now", "today", "time_in", "until", "which_day", "stopwatch", "timer", "pomodoro", "remind", "ask_when", "snooze", "reminders", "remind_delete"}
 SEEN = {"snap", "find_file", "dark_mode", "directions", "open_latest", "screen_off"}  # nothing to add in words when it worked
 _FOR_GUESTS = {"snap", "now_playing", "news", "get_weather", "directions", "screen_off", "stopwatch", "timer", "learn_game"}
+read_outside = False  # could the answer to the model's last command have someone else's words in it?
 PURE = {"answer", "now", "today", "time_in", "until", "which_day", "ask_when", "chance", "spell", "help_"}  # these change nothing
+_OWN = PURE | CLOCK - {"reminders"} | {"lists", "notes", "tracker", "routine", "battery", "storage", "level", "dark_mode", "radio", "awake", "screen_off"}  # only the user's words and his. The rest can have a page's, a file's or a window's
 
 
 def do(name: str, *a) -> str:
@@ -867,7 +866,9 @@ def do(name: str, *a) -> str:
 
 def everyday(request: str) -> str:
     """The model's way in: it puts what was meant as a plain command."""
+    global read_outside
     act = parts(request)
+    read_outside = bool(act) and act[0] not in _OWN and act[:2] != ("agenda", "add")
     if not act:
         raise ValueError("I don't know that command. Say it like “remind me at 6 pm to call mom”, “add milk to my shopping list”, “424 out of 600 as a percentage” or “summarize this page”")
     return do(*act)

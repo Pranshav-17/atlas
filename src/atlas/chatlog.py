@@ -5,7 +5,6 @@ from __future__ import annotations
 import contextlib
 import json
 import re
-import threading
 import time
 from datetime import datetime
 
@@ -13,20 +12,20 @@ from atlas import tools
 
 FILE = tools.DATA / "chat.jsonl"
 KEEP = 2000  # messages, about 300 KB
-_lock = threading.Lock()
+_lock = tools.files  # "Clear chat" takes the diary of mistakes with it
 _hide = False  # the request was about notifications: other people's words, sometimes with codes in them
 
 
 def load(most: int) -> list[dict]:
     """The latest messages, oldest first."""
     try:
-        lines = FILE.read_text(encoding="utf-8").splitlines()
+        with _lock:
+            lines = tools.read_text(FILE).rstrip("\n").split("\n")  # not splitlines(): a message may have other line breaks in it
+            if len(lines) > KEEP + 200:
+                lines = lines[-KEEP:]
+                tools.write(FILE, "\n".join(lines) + "\n")
     except OSError:
         return []
-    if len(lines) > KEEP + 200:
-        lines = lines[-KEEP:]
-        with _lock:
-            FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
     out = []
     for line in lines[-most:]:
         with contextlib.suppress(ValueError, TypeError, KeyError):  # a line that was cut off by a crash

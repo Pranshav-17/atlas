@@ -127,28 +127,50 @@ def forget() -> None:
         FILE.unlink(missing_ok=True)
 
 
+_EXE = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Tailscale/tailscale.exe"
+
+
+def _run(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run([str(_EXE), *args], capture_output=True, text=True, encoding="utf-8", timeout=15,
+                          creationflags=tools.NOWIN)
+
+
+def _leads(port: int) -> set[str]:
+    """Where Tailscale sends what comes in on this port of the PC's private address. Empty: the port is free."""
+    s = json.loads(_run("serve", "status", "--json").stdout or "{}") or {}
+    to = (s.get("TCP") or {}).get(str(port)) or {}
+    pages = [p for at, w in (s.get("Web") or {}).items() if at.endswith(f":{port}") for p in (w.get("Handlers") or {}).values()]
+    return {str(x).rsplit("//", 1)[-1] for x in ([to["TCPForward"]] if to.get("TCPForward") else [p.get("Proxy") for p in pages] or ["?"] * bool(to))}
+
+
+_HERE = {f"127.0.0.1:{PHONE_PORT}"}
+
+
+def shut() -> None:
+    """Without a phone nothing has to come in, so what address() opened is closed. What another program opened stays."""
+    with contextlib.suppress(OSError, ValueError, subprocess.SubprocessError):
+        for kind, port in (("tcp", PHONE_PORT), ("https", 443)):
+            if _leads(port) == _HERE:
+                _run("serve", f"--{kind}={port}", "off")
+
+
 def address() -> tuple[str, str]:
     """(the address to open on the phone, "") or ("", what the user has to do first)."""
-    exe = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Tailscale/tailscale.exe"
-    if not exe.exists():
+    if not _EXE.exists():
         return "", "Install Tailscale on this PC and on your phone (tailscale.com/download), sign in to both, then try again."
-
-    def run(*args: str) -> subprocess.CompletedProcess:
-        return subprocess.run([str(exe), *args], capture_output=True, text=True, encoding="utf-8", timeout=15,
-                              creationflags=tools.NOWIN)
     try:
-        s = json.loads(run("status", "--json").stdout or "{}")
+        s = json.loads(_run("status", "--json").stdout or "{}")
         if s.get("BackendState") != "Running":
             return "", "Open Tailscale on this PC and sign in, then try again."
         me = s.get("Self") or {}
         number = next((ip for ip in me.get("TailscaleIPs") or [] if "." in ip), "")
         # Private to the user's own devices and encrypted by Tailscale either way, but phones only let a page use
         # the microphone over https, which the user has to switch on in Tailscale.
-        secure = bool(s.get("CertDomains"))
+        secure = bool(s.get("CertDomains")) and _leads(443) <= _HERE  # another program's page there isn't pushed out
         said = "" if number else "this PC has no address yet"
         # By number, not by name: a phone with a private DNS of its own (an ad blocker, say) can't look up Tailscale's names.
         for port, to in ((f"--tcp={PHONE_PORT}", f"tcp://127.0.0.1:{PHONE_PORT}"), ("--https=443", str(PHONE_PORT)))[:2 if secure else 1]:
-            r = run("serve", "--bg", port, to)
+            r = _run("serve", "--bg", port, to)
             said += r.stdout + r.stderr if r.returncode else ""
     except subprocess.TimeoutExpired as exc:  # it waits when something must be switched on in the browser first
         said = "".join(o.decode("utf-8", "replace") if isinstance(o, bytes) else o or "" for o in (exc.stdout, exc.stderr)) \

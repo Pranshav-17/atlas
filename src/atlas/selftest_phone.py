@@ -62,6 +62,24 @@ def _ends() -> None:
     phone.forget()
     assert not phone.paired() and not phone.ended()
 
+    # only what he opened himself in Tailscale is closed again; the real one is never called here
+    ours, theirs, ran = f"http://127.0.0.1:{phone.PHONE_PORT}", "http://127.0.0.1:3000", []
+    for page, closed in ((ours, 2), (theirs, 1), (None, 1)):
+        served = {"TCP": {str(phone.PHONE_PORT): {"TCPForward": ours[7:]}, **({"443": {"HTTPS": True}} if page else {})}, "Web": {"pc.ts.net:443": {"Handlers": {"/": {"Proxy": page}}}} if page else {}}
+        with patch.object(phone, "_run", lambda *a, served=served: ran.append(a) or type("R", (), {"stdout": json.dumps(served)})):
+            assert phone._leads(443) == ({page[7:]} if page else set())
+            ran.clear()
+            phone.shut()
+        assert sum(a[-1] == "off" for a in ran) == closed, (page, ran)
+
+    # Enter goes without a question only when everything that can be written in is a search box
+    for names, asks in ((["Search"], False), (["Search", "Message"], True), ([], True)):
+        with patch.object(device, "_look", lambda names=names: {"els": [{"name": n, "kind": "text field"} for n in names]}), patch.object(device, "call", lambda *a, **k: {}):
+            try:
+                assert device._enter(False) and not asks, names
+            except device._Ask:
+                assert asks, names
+
 
 def _meant() -> None:
     for said, want in (
@@ -93,7 +111,7 @@ def _routes(d: Path) -> None:
     voice.Mouth._synth_loop = voice.Mouth._play_loop = lambda _: None  # no voice is loaded for this, and nothing is heard
     tools.init = lambda *_: None  # nor does anything start that waits for the user's own reminders
     try:
-        from atlas import app, everyday
+        from atlas import app, everyday, panel
     finally:
         voice.Mouth._synth_loop, voice.Mouth._play_loop, tools.init = was
     said, copied = [], []
@@ -128,6 +146,10 @@ def _routes(d: Path) -> None:
         r = me.get("/status")
         assert (r.status_code, r.text) == (403, "ended") and put("late.txt") == 403
         assert TestClient(app.app, base_url=f"http://127.0.0.1:{phone.PHONE_PORT}").get("/status").text == ""  # a stranger isn't told
+        home = TestClient(app.app, base_url=f"http://127.0.0.1:{phone.PORT}")
+        for name, worn in (("canyon", '"canyon"'), ("</script>", '""'), ("", '""')):  # the look is kept, and only a real one gets into the page
+            panel.change(None, "look", name=name)
+            assert f"wear({worn});" in home.get("/").text
     finally:
         app.mouth, everyday.copy, share.MOST = was[0], was[1], most
         app.bus.recent.clear()

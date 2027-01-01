@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import calendar
-import json
 import logging
 import re
 import threading
@@ -24,7 +23,7 @@ _FEASTS = {r"new year(?:'?s)?(?: day| eve)?": (1, 1), r"christmas(?: day)?": (12
 _MOVING = {r"diwali|deepavali": ("2027-10-29", "2028-10-17", "2029-11-05"), r"holi": ("2027-03-22", "2028-03-11", "2029-03-01")}  # shortcut: known until 2029, add years after that
 _UNIT = {"s": 1, "m": 60, "h": 3600, "d": 86400, "w": 604800}
 
-_lock = threading.Condition()
+_lock = threading.Condition(tools.files)  # the same lock as for the other files: with two, each could wait for the other
 _heard = threading.Event()  # an alarm keeps going until someone says something
 _ringing = 0  # how many are
 _watch: list[float] = []  # the stopwatch: when it was started, and what it showed when stopped
@@ -179,8 +178,8 @@ def span(secs: float) -> str:
 def items() -> list[dict]:
     """Everything that's still to ring, soonest first."""
     try:
-        return sorted(json.loads(FILE.read_text(encoding="utf-8")), key=lambda r: r["at"])
-    except (OSError, ValueError, KeyError, TypeError):
+        return sorted(tools.read_json(FILE, []), key=lambda r: r["at"])
+    except (KeyError, TypeError):
         return []
 
 

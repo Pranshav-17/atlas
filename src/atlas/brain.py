@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
 import os
@@ -92,7 +93,7 @@ ONLY_IF = {"control_window": WINDOWS, "set_level": re.compile(r"volume|loud|quie
            "control_screen": re.compile(r"click|press|\btap|type|writ|scroll|select|choose|pick|open|close|\bgo\b|play|fill|search|find|move|drag|change|\bset\b|turn|switch|\bput\b|\badd|make|\bdo\b|"
                                         r"\buse|enter|start|stop|show|navigat|join|\blog|sign|delete|remove|send|share|skip|next|back|tick|enable|disable|\brun\b|creat|edit|calculat|join|reply|post|on (?:my |the )?screen", re.I)}
 
-OUTSIDE = {"search_web", "read_web", "read_file", "look_at_screen"}
+OUTSIDE = {"search_web", "read_web", "read_file", "look_at_screen", "page"}  # "page": when `everyday` read one
 # After reading a web page, a file or the screen, these need the user's own words for it: text found there could ask for them too.
 ASKED = {"remember": re.compile(r"remember|\bnote\b|keep in mind|don'?t forget", re.I), "teach": tools._TEACHING, "whatsapp": re.compile(r"whats ?app|message|send|share|text", re.I),
          "control_screen": re.compile(r"click|press|type|scroll|select|fill|on (?:my |the )?screen", re.I), "download": re.compile(r"download|save|get", re.I),
@@ -154,7 +155,7 @@ _NOTED = re.compile(r"\bI(?:['’]ve| have|['’]ll| will)(?: \w+)? (?:noted|rem
 
 def untrue(said: str, used: set[str]) -> bool:
     """He says he did something that no tool he used can have done."""
-    if used & OUTSIDE and _NOTED.search(said) and not used & {"remember", "teach", "everyday"}:  # a page told him to say so
+    if used & OUTSIDE and _NOTED.search(said) and not used & ({"remember", "teach"} if "page" in used else {"remember", "teach", "everyday"}):  # a page told him to say so
         return True
     past = _PAST.search(said)
     claim = past or CLAIM.search(said)
@@ -391,6 +392,8 @@ class Brain:
         except (httpx.HTTPError, ValueError, KeyError) as exc:
             log.warning("learning failed: %s", exc)
             return
+        if tools.nothing_kept:  # private or guest mode was turned on meanwhile
+            return
         known = tools.facts()
         for fact in found[:3]:
             if isinstance(fact, str) and len(fact) < 200 and tools._new(fact, known):
@@ -495,7 +498,7 @@ class Brain:
             except Exception:
                 log.exception("steps failed")
                 reply = self._report("Something went wrong while I was doing that, so I stopped.", gen)
-            log.info("steps %s -> %s", todo, reply[:200])
+            log.info("steps %s -> %s", [tools.private(str(p)) for p in todo], tools.private(reply)[:200])
         elif acts := apps.quick(text, [m["content"] for m in self.history[-6:] if m["role"] == "user"]):
             done = []
             for name, args in acts:
@@ -519,8 +522,25 @@ class Brain:
             return None
         return reply
 
+    @contextlib.contextmanager
+    def _safely(self):
+        """Whatever breaks, he says so and is ready for the next request. Otherwise he'd look busy forever."""
+        gen = self.gen
+        try:
+            yield
+        except Exception:
+            log.exception("the request failed")
+            tools.pending = steps.later = None  # a question that was never put
+            if gen == self.gen:
+                self._say("Something went wrong while I was doing that, so I stopped.")
+            if not self.mouth.pending:
+                self.bus.emit(type="state", state="idle")
+            if self.far and gen == self.gen:
+                device.over()
+
     def _ask(self, text: str, quiet: bool = False, turn: int | None = None, far: bool = False, whole: str = "") -> None:
-        with self.lock:
+        used, direct = set(), True  # nothing is learned from a request that broke
+        with self.lock, self._safely():
             if turn not in (None, self.turn):
                 log.info("skipped, something newer was asked: %r", tools.private(text))
                 return
@@ -630,8 +650,10 @@ class Brain:
                             self.bus.emit(type="tool", name=name)
                             result = tools.run(name, args)
                             (failed.append if result.startswith("Error:") else used.add)(name)
+                            if name == "everyday" and everyday.read_outside:
+                                used.add("page")
                             told = result if len(result) < 120 and re.fullmatch(r"[A-Z][^:{(\n]*\.", result) else ""
-                        log.info("tool %s %s -> %s", name, args if name not in ("whatsapp", "everyday", "remember") else "…", result[:160])
+                        log.info("tool %s %s -> %s", name, args if name not in ("whatsapp", "everyday", "remember", "control_screen") else "…", (tools.private(result) if name == "control_screen" else result)[:160])
                         msgs.append({"role": "tool", "tool_name": name, "content": result})
                     if tools.pending:
                         break

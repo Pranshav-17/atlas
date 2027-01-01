@@ -2,7 +2,7 @@ import os
 import sys
 import tempfile
 
-__version__ = "1.1.0"  # the same as in pyproject.toml
+__version__ = "1.1.1"  # the same as in pyproject.toml
 
 
 def main() -> None:

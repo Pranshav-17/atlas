@@ -10,11 +10,14 @@ import ctypes
 import difflib
 import json
 import logging
+import os
 import re
+import subprocess
 import threading
 import time
 from _ctypes import COMError
 from ctypes import wintypes as w
+from pathlib import Path
 
 import httpx
 import psutil
@@ -55,7 +58,14 @@ _RISKY = re.compile(
     r"shut ?down|restart)\b", re.I)
 _RISKY = re.compile(_RISKY.pattern + r"|\b(?:place your order|payment|add funds|free trial|subscribe|share|reply|accept(?! (?:all |the )?(?:necessary |essential )?cookies)|go live|recycle bin|trash|clear (?:browsing )?(?:data|history|chat)|"
                     r"upgrade|(?:start|activate) (?:my |your |a )?membership|pre-?order|complete (?:my |your )?(?:order|purchase)|repost|retweet|move to (?:the )?bin|join (?:the )?(?:meeting|call|now)|dial|give access|run anyway|don[’]t save)\b|"
-                    r"^\W*(?:get|yes|answer)\W*$|^\W*(?:₹|\$|€|£|rs\.?|inr|usd) ?[\d.,]+\W*$", re.I)
+                    r"\b(?:recharge|top[- ]?up|proceed|apply now|easy apply|register|enrol+|renew|redeem|claim|unlock|vote|revoke|deploy|wipe|force push|unfollow|unsubscribe|clear all|"
+                    r"(?:add|request) (?:money|cash|balance)|create (?:(?:my|your|an|a new) )?account|(?:deactivate|close|disable) (?:(?:my|your|this|the) )?account|"
+                    r"cancel (?:(?:my|your|this|the) )?(?:order|subscription|membership|plan|booking|reservation|ticket|trip|ride|appointment|meeting|event)|"
+                    r"book (?:(?:a|an|my|your|this) )?(?:ride|cab|table|room|slot|appointment)|(?:leave|exit) (?:(?:the|this) )?(?:group|channel|server|community|team|class)|"
+                    r"(?:squash and |rebase and |confirm )merge|merge (?:pull|merge) request|forward (?:message|to)|block (?:and report|user|contact|caller|number|account))\b|"
+                    # the same in the languages a page is most likely to be in
+                    r"\b(?:kaufen|bestellen|bezahlen|senden|absenden|löschen|acheter|passer (?:la )?commande|payer|envoyer|supprimer|comprar|pagar|enviar|eliminar|borrar|excluir|acquista|paga|invia|elimina|kopen|betalen|verzenden|verwijderen)\b|"
+                    r"^\W*(?:get|yes|answer|merge|block)\W*$|^yes, |^\W*(?:₹|\$|€|£|rs\.?|inr|usd) ?[\d.,]+\W*$", re.I)
 # A drawing has no name to check, only what was asked for and what it looks like.
 _DRAWN = re.compile(r"phone|hand ?set|camera|\bbin\b|trash|garbage|paper ?plane|air ?plane|up(?:ward)? arrow|arrow up|\btick\b|check ?mark|green|red|cart|basket|bag|cross", re.I)
 _DESTROY = re.compile(r"\b(delete|remove|erase|uninstall|format|reset|discard|don['’]?t save|move to (?:the )?(?:bin|trash)|clear chat)\b", re.I)
@@ -239,12 +249,18 @@ def barred(h) -> bool:
     return exe in BLOCKED or title == "Windows Security" or exe == "explorer.exe" and title == "Run" or exe in BROWSERS and bool(_PRIVATE.search(title)) and not re.search(r"\b(?:YouTube|Wikipedia|Netflix|JioHotstar)\b", title)
 
 
+def _unread(name: str) -> bool:
+    """Written in another alphabet, so none of the words above can be found in it."""
+    other = sum(c.isalpha() and c > "\u024f" for c in name)
+    return other > 1 and other * 2 >= sum(c.isalpha() for c in name)
+
+
 def needs_yes(step: dict, name: str, exe: str, field: str, also: str = "", kind: str = "") -> str | None:
     """The question to ask before this step, or None when it's harmless enough to just do. also: what else is known about it,
     such as the user's own word for it, because text read off the screen can be misread."""
     app = exe.removesuffix(".exe").title()
     do, text = step["action"], step.get("text", "")
-    if do in ("click", "double_click") and (_RISKY.search(name) or _RISKY.search(also) or kind == "picture" and _DRAWN.search(f"{name} {also}")):
+    if do in ("click", "double_click") and (_RISKY.search(name) or _RISKY.search(also) or kind == "picture" and _DRAWN.search(f"{name} {also}") or kind == "button" and _unread(name)):
         return f"Shall I press “{name}” in {app}?"
     if do == "key" and text == "enter" and field and not _SEARCH.search(field):
         return f"Shall I press Enter in {app}? That may send what I typed in “{field}”."
@@ -351,10 +367,25 @@ def bring(h) -> bool:
     return False
 
 
+def own_window(browser, url: str, *more: str) -> None:
+    """A page of his as a window of its own. Private: a normal one lands on the browser's list of closed tabs, and Ctrl+Shift+T brings it back with the user's own."""
+    subprocess.Popen([str(browser), f"--app={url}", "--inprivate" if browser.name == "msedge.exe" else "--incognito", *more])
+
+
 def default_browser() -> str:
     buf, n = ctypes.create_unicode_buffer(300), w.DWORD(300)
     ctypes.windll.shlwapi.AssocQueryStringW(0, 2, "https", None, buf, ctypes.byref(n))
     return buf.value.rsplit("\\", 1)[-1].lower()
+
+
+def app_browser() -> Path | None:
+    """Chrome if installed (the user's choice), else Edge: both can open a page as an app window."""
+    roots = [os.environ.get(v, "") for v in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA")]
+    for rel in ("Google/Chrome/Application/chrome.exe", "Microsoft/Edge/Application/msedge.exe"):
+        for root in roots:
+            if root and (p := Path(root) / rel).is_file():
+                return p
+    return None
 
 
 def follow(before: list[int], exe: str = "") -> None:
@@ -942,7 +973,7 @@ def control(task: str, did: list[str] | None = None, first: dict | None = None, 
                     return f"I couldn't find “{first['name']}” here."
             first = None
             el = els[step["id"] - 1] if 0 < step.get("id", 0) <= len(els) else None
-            log.info("step %s %r on %r in %s: %s", do, text[:80], el and el["name"], exe, step.get("thought"))
+            log.info("step %s %r on %r in %s", do, text if do in ("key", "scroll") else f"{len(text)} letters", el and el["name"], exe)  # not the model's words: they repeat what's typed
             if cancel.is_set():
                 return "Stopped, as you asked."
             if max(abs(a - b) for a, b in zip(mouse, _cursor(), strict=True)) > NUDGE:

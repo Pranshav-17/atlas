@@ -1,6 +1,6 @@
 [project]
 name = "atlas"
-version = "1.1.0"
+version = "1.1.1"
 description = "ATLAS: a voice assistant for Windows that runs on your own graphics card"
 readme = "README.md"
 license = "MIT"

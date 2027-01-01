@@ -12,7 +12,6 @@ _WHAT = r"(?:internships?|jobs?|roles?|positions?|master'?s?(?: (?:degree|progra
 _STATE = {"applied": r"applied|submitted|sent|sent (?:it|off)", "interview": r"(?:an? |the )?(?:interview(?:ing|ed)?|call ?back)(?: (?:round|stage|call))?", "test": r"(?:an? |the )?(?:online |coding |written )?(?:test|assessment)",
           "offer": r"(?:an? |the )?offer(?:ed)?|accepted|selected|admitted|in", "rejected": r"(?:a |the )?reject(?:ed|ion)|turned down|declined|a no", "withdrawn": r"withdrawn|dropped", "to apply": r"to apply|planned|to do|not applied(?: yet)?|interested"}
 _STATES = "|".join(_STATE.values())
-_BY = r"(?:,? (?:and )?(?:(?:with|the|its|by) )*(?:deadline|due|last date|closing|closes)?(?: date)?(?: is)?(?: on| by)? ?(.+))?"
 _ADD = re.compile(rf"(?:add|track|save|note)(?: down)? (?:an? |my |the |new )*(?:(.*?) )?(?:application|{_WHAT})(?: application)?\b(?:[:,]| (?:to|for|at|with|in))*(?: (.+))?", re.I)
 _APPLIED = re.compile(r"(?:(?:i(?:'ve| have)?(?: just)?|just) )?(?:applied|submitted (?:my|an|the) application|sent (?:my|an) application) (?:to|for|at|with) (?!be\b)(.+)", re.I)
 _WILL = re.compile(r"(?:i (?:want|plan|need|have|'m going|am going|would like) to )?apply (?:to|for|at) (.+)", re.I)

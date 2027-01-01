@@ -336,7 +336,7 @@ def run(todo: list[str], site: str = "") -> str:
         if hands.cancel.is_set():
             return "Stopped, as you asked."
         part, began = todo.pop(0), time.time()
-        log.info("step: %s", part)
+        log.info("step: %s", tools.private(str(part)))
         shown, part = (part, part[1]) if isinstance(part, list) else (None, part)  # one the user showed him
         on = site or ("" if away else _video_on(part))
         stream = on if on in STREAM else ""

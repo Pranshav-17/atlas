@@ -12,7 +12,6 @@ import json
 import logging
 import re
 import secrets
-import subprocess
 import threading
 import time
 from datetime import datetime, timedelta
@@ -151,7 +150,6 @@ _NEXT = re.compile(rf"\s*(?:[,.;]\s*(?:(?:and|then|after that|also)\b[\s,]*)*|\b
 _SCREEN = re.compile(r"(?:click|tap|press|select|choose|pick|scroll|swipe|type|write|hold|long ?press|go (?:back|home)|back|home)\b", re.I)
 _NUM = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())} | {
     "a": 1, "an": 1, "half an": 0.5, "fifteen": 15, "twenty": 20, "thirty": 30, "forty": 40, "forty five": 45, "sixty": 60}
-_HOURS = "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve"
 _MANY = "|".join(sorted((w for w in _NUM if w != "zero"), key=len, reverse=True))
 _MEDIA = {"play": 126, "resume": 126, "pause": 127, "stop": 127, "next": 87, "skip": 87, "previous": 88}
 _TILES = r"wi-?fi|bluetooth|mobile data|data|hotspot|location|gps|(?:aero|air)plane mode|flight mode|do not disturb|dnd|dark mode|power saving|battery saver|nfc|auto.?rotate"
@@ -456,7 +454,7 @@ def _risk(el: dict, want: str, app: str) -> str | None:
     also = f"{want} {el['full'] if el['kind'] == 'button' else ''}"
     if _PRICE.fullmatch(el["name"]):
         return f"Shall I press “{el['name']}” in {app}? That may cost money."
-    ask = hands.needs_yes({"action": "click"}, el["name"], app, "", also)
+    ask = hands.needs_yes({"action": "click"}, el["name"], app, "", also, el["kind"])
     return ask and ask.replace("?", " on your phone?")
 
 
@@ -651,7 +649,7 @@ def _type(text: str) -> str:
 
 def _enter(yes: bool) -> str:
     names = [e["name"] for e in _look()["els"] if e["kind"] == "text field"]
-    if not yes and not any(hands._SEARCH.search(n) for n in names):
+    if not yes and not (names and all(hands._SEARCH.search(n) for n in names)):  # the phone doesn't say which one is being written in
         raise _Ask("Shall I press Enter on your phone? That may send what's written there.", {"do": "enter"})
     call("enter")
     return "Pressed Enter on your phone."
@@ -747,7 +745,7 @@ def _work(a: dict, yes: bool) -> str:
         step = hands.settle(hands._plan(task, did, s["app"], s["pkg"], els, "an Android phone"), task, els, did)
         do, text = step["action"], (step.get("text") or "").strip()
         el = els[step["id"] - 1] if 0 < step.get("id", 0) <= len(els) else None
-        log.info("phone step %s %r on %r in %s: %s", do, text[:80], el and el["name"], s["pkg"], step.get("thought"))
+        log.info("phone step %s %r on %r in %s", do, text if do in ("key", "scroll") else f"{len(text)} letters", el and el["name"], s["pkg"])
         if do == "done":
             return f"Finished. {text}"
         if do == "fail":
@@ -833,10 +831,8 @@ VIEW = "My phone"
 def view() -> str:
     if not online():
         call("status")  # says what's wrong
-    from atlas import app
-
     if not (h := hands.u32.FindWindowW(None, VIEW)) or not hands.bring(h):
-        subprocess.Popen([str(app._browser()), f"--app=http://127.0.0.1:{app.PORT}/mirror", "--window-size=460,980"])
+        hands.own_window(hands.app_browser(), f"http://127.0.0.1:{phone.PORT}/mirror", "--window-size=460,980")
         for _ in range(20):  # Windows may leave a new window behind the others
             time.sleep(0.25)
             if h := hands.u32.FindWindowW(None, VIEW):

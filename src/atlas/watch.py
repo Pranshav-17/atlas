@@ -132,8 +132,9 @@ def heard(text: str) -> str | None:
         steps = tidy(done.steps)
         if not any(s[0] != "open" for s in steps):
             return "I saw nothing I could repeat, so I learned nothing." + (" What you pressed has no names I can read." if done.missed else "")
-        known = [r for r in tools.lessons() if tools._plain(r["when"]) != tools._plain(done.name_)]
-        tools._save_lessons([*known, {"when": done.name_, "do": "the steps they showed you", "steps": steps}][-40:])
+        with tools.files:
+            known = [r for r in tools.lessons() if tools._plain(r["when"]) != tools._plain(done.name_)]
+            tools._save_lessons([*known, {"when": done.name_, "do": "the steps they showed you", "steps": steps}][-40:])
         gaps = f" {done.missed} of your clicks had no name, so I can't repeat those." if done.missed else ""
         return (f"{late}Learned “{done.name_}”: {len(steps)} step{'s' * (len(steps) > 1)}.{gaps}" + (" I left out the password." if done.secret else ""))
     if m := _START.fullmatch(text):

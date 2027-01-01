@@ -83,6 +83,8 @@ def change(ears, what: str, on: bool = False, at: int = -1, was: str = "", name:
         mode(name)
     elif what in ("tick", "night", "light"):
         tools.set_setting(what, on)
+    elif what == "look":  # a private window forgets, so it's kept with his settings
+        tools.set_setting("look", name)
     elif what == "mic":
         ears.wake() if on else ears.mute()
     elif what == "buddy":
@@ -102,13 +104,17 @@ def change(ears, what: str, on: bool = False, at: int = -1, was: str = "", name:
     elif what == "next":
         clock.remove(lambda r: r["id"] == at)
     elif what == "item":
-        all_ = everyday._load(everyday.LISTS, {})
-        tools.write_json(everyday.LISTS, all_ | {name: _without(all_.get(name, []), at, was)})
+        with tools.files:
+            all_ = everyday._load(everyday.LISTS, {})
+            tools.write_json(everyday.LISTS, all_ | {name: _without(all_.get(name, []), at, was)})
     elif what == "add":
         everyday.lists("add", name, was)
     elif what == "note":
-        tools.write_json(everyday.NOTES, _without(everyday._load(everyday.NOTES, []), at, was, lambda n: n["text"]))
+        with tools.files:
+            tools.write_json(everyday.NOTES, _without(everyday._load(everyday.NOTES, []), at, was, lambda n: n["text"]))
     elif what == "fact":
-        tools._save(_without(tools.facts(), at, was))
+        with tools.files:
+            tools._save(_without(tools.facts(), at, was))
     elif what == "lesson" and 0 <= at < len(tools.lessons()):
-        tools._save_lessons([r for i, r in enumerate(tools.lessons()) if i != at])
+        with tools.files:
+            tools._save_lessons([r for i, r in enumerate(tools.lessons()) if i != at])

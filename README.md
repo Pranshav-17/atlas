@@ -6,7 +6,7 @@ every step, and asks once before anything that costs money, speaks for you or ca
 
 ![His window: the map that is his face, the chat, steps being ticked off, and your lists](docs/pictures/window.jpg)
 
-Version 1.1.0. What's new is in [CHANGELOG.md](CHANGELOG.md). You may use and change the code as you like ([MIT licence](LICENSE)).
+Version 1.1.1. What's new is in [CHANGELOG.md](CHANGELOG.md). You may use and change the code as you like ([MIT licence](LICENSE)).
 
 ## What he can do
 

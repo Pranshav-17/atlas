@@ -10,7 +10,6 @@ import json
 import logging
 import os
 import socket
-import subprocess
 import sys
 import threading
 import time
@@ -171,7 +170,7 @@ def hud(request: Request) -> HTMLResponse:
     # the looks to choose from, and the map they colour: the phone app is built with the same two files
     kinds = json.loads(HUD.with_name("looks.json").read_text(encoding="utf-8"))
     css = "".join(f":root[data-look={k['id']}]{{{''.join(f'--{n}:{v};' for n, v in k.items() if v[0] == '#')}}}" for k in kinds)
-    return HTMLResponse(page.read_text(encoding="utf-8").replace("/*looks*/", css).replace("@looks@", json.dumps(kinds)).replace("@map@", HUD.with_name("map.glsl").read_text(encoding="utf-8")))
+    return HTMLResponse(page.read_text(encoding="utf-8").replace("/*looks*/", css).replace("@looks@", json.dumps(kinds)).replace("@look@", json.dumps(next((k["id"] for k in kinds if k["id"] == tools.setting("look", "")), ""))).replace("@map@", HUD.with_name("map.glsl").read_text(encoding="utf-8")))
 
 
 @app.post("/pair")
@@ -420,6 +419,7 @@ async def ws(sock: WebSocket) -> None:
                 device.drop()
                 await bus.drop_phones()
                 bus.emit(type="info", text="📱 Phone removed.")
+                await asyncio.to_thread(phone.shut)
     except WebSocketDisconnect:
         pass
     finally:
@@ -469,7 +469,7 @@ def _quit_if_closed() -> None:
         time.sleep(0.5)
         if "window" in bus.clients.values():
             return
-        if i and _browser() and not hands.u32.FindWindowW("Chrome_WidgetWin_1", "ATLAS"):
+        if i and hands.app_browser() and not hands.u32.FindWindowW("Chrome_WidgetWin_1", "ATLAS"):
             break  # closed for sure
     log.info("Window closed; shutting down")
     brain.stop()
@@ -478,16 +478,6 @@ def _quit_if_closed() -> None:
         brain_mod.unload()
     buddy.leave()
     os._exit(0)
-
-
-def _browser() -> Path | None:
-    """Chrome if installed (the user's choice), else Edge: both can open a page as an app window."""
-    roots = [os.environ.get(v, "") for v in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA")]
-    for rel in ("Google/Chrome/Application/chrome.exe", "Microsoft/Edge/Application/msedge.exe"):
-        for root in roots:
-            if root and (p := Path(root) / rel).is_file():
-                return p
-    return None
 
 
 def _open_window(path: str = "/", title: str = "ATLAS") -> None:
@@ -501,9 +491,9 @@ def _open_window(path: str = "/", title: str = "ATLAS") -> None:
             break
         time.sleep(0.1)
     url = f"http://127.0.0.1:{PORT}{path}"
-    exe = _browser()
+    exe = hands.app_browser()
     if exe:
-        subprocess.Popen([str(exe), f"--app={url}", "--window-size=1240,800"] + (["--window-position=90,70"] if path != "/" else []))
+        hands.own_window(exe, url, "--window-size=1240,800", *(["--window-position=90,70"] if path != "/" else []))
     else:
         webbrowser.open(url)
 

@@ -2,18 +2,17 @@
 
 from __future__ import annotations
 
+import contextlib
 import difflib
 import json
 import logging
 import re
-import threading
 import time
 from pathlib import Path
 
 from atlas import steps, tools
 
 log = logging.getLogger("atlas.past")
-_lock = threading.Lock()
 KEEP = 300  # mistakes
 _NOT = {"phone.json", "browsers.json", "game.json", "dash.json", "settings.json"}  # these change by themselves
 last: dict = {}  # the last request: said, at, took, how, used, reply, back (what undoes it), files (what it changed)
@@ -21,7 +20,8 @@ _now: dict = {}
 
 
 def _files() -> dict[Path, bytes]:
-    return {p: p.read_bytes() for p in tools.DATA.glob("*.json") if p.name not in _NOT}
+    with tools.files:
+        return {p: tools._patient(p.read_bytes) for p in tools.DATA.glob("*.json") if p.name not in _NOT}
 
 
 def begin(said: str) -> None:
@@ -62,17 +62,22 @@ def _diary() -> Path:
 
 def mistakes() -> list[dict]:
     try:
-        return [json.loads(x) for x in _diary().read_text(encoding="utf-8").splitlines()]
-    except (OSError, ValueError):
+        lines = tools.read_text(_diary()).split("\n")  # not splitlines(): what was said may have other line breaks in it
+    except FileNotFoundError:
         return []
+    rows = []
+    for x in lines:
+        with contextlib.suppress(ValueError):  # a line that was cut off by a crash
+            rows.append(json.loads(x))
+    return rows
 
 
 def note(what: str, said: str, reply: str = "", meant: str = "") -> None:
     if tools.nothing_kept:
         return
-    rows = [*mistakes(), {"at": round(time.time()), "what": what, "said": tools.private(said), "reply": reply[:200], "meant": tools.private(meant)}]
-    with _lock:
-        _diary().write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows[-KEEP:]) + "\n", encoding="utf-8")
+    with tools.files, contextlib.suppress(OSError):  # when it can't be read, it isn't written over either
+        rows = [*mistakes(), {"at": round(time.time()), "what": what, "said": tools.private(said), "reply": reply[:200], "meant": tools.private(meant)}]
+        tools.write(_diary(), "\n".join(json.dumps(r, ensure_ascii=False) for r in rows[-KEEP:]) + "\n")
 
 
 def _told() -> str:
@@ -109,6 +114,7 @@ def meant(text: str) -> str | None:
     return new
 
 
+@tools.alone
 def _learn(old: str, new: str) -> None:
     """The same correction twice is a lesson. Once could be a slip of the tongue."""
     if tools.nothing_kept:

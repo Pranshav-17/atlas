@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import os
 import re
 from datetime import date, datetime, time as at_time, timedelta, timezone
@@ -21,11 +20,7 @@ _SPAN = rf"(today|tonight|tomorrow|this week|next week|(?:on |this |next )*(?:{c
 
 def load(name: str, empty):
     """What's kept in this file, or `empty`. Also used by the tracker, the routines and the quiz."""
-    try:
-        got = json.loads((tools.DATA / name).read_text(encoding="utf-8"))
-        return got if isinstance(got, type(empty)) else empty
-    except (OSError, ValueError):
-        return empty
+    return tools.read_json(tools.DATA / name, empty)
 
 
 def save(name: str, what) -> None:
